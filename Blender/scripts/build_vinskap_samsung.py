@@ -117,7 +117,7 @@ def build(r, location, angle):
     G = GROUP
     M = r.MAT
     M.setdefault('s_svart', r.new_mat('Samsung_svart', '0E0E10', .22))
-    M.setdefault('s_side', r.new_mat('Samsung_side', '2A2829', .38))
+    M.setdefault('s_side', r.new_mat('Samsung_side', '171617', .45))
     M.setdefault('s_inne', r.new_mat('Samsung_innside', '08080A', .18))
     M.setdefault('s_stal', r.new_mat('Samsung_borstet_stal', 'BDBAB7', .32, 1.0))
     M.setdefault('trad', r.new_mat('Trad_krom', 'D8D6D2', .16, 1.0))

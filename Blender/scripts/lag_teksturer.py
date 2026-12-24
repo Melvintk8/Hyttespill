@@ -138,16 +138,16 @@ def save(name, a, space):
     im.save(quality=95)
 
 
-PANEL = dict(base='CFC4C0', line='B4A29B', knot='7F716C', core='42342F', sapwood='D9CDC5', gapc='6B5850',
+PANEL = dict(base='CAC3C1', line='ABA19D', knot='78706D', core='3E3633', sapwood='D2CAC6', gapc='6B5850',
              var=.018, streak=.022, fine=.012, grain=.20, relief=.00004, ring=.0055, knots=3.0, knot_size=(.004, .010),
              knot_a=.80, sap=.8, gap=.0011, gap_a=.8, bevel=.0022, dark_bevel=False, joints=False)
-FLOOR = dict(base='D9C6B8', line='9C857A', knot='7D6F68', core='42342E', sapwood='E8D8C4', gapc='6E5A4E',
+FLOOR = dict(base='CFBDB2', line='94827A', knot='6A6260', core='3A3230', sapwood='DACBBF', gapc='6E5A4E',
              var=.022, streak=.03, fine=.018, grain=.62, relief=.00012, ring=.0048, knots=2.2, knot_size=(.008, .021),
              knot_a=.88, sap=.7, gap=.0011, gap_a=.8, bevel=.0018, dark_bevel=False, joints=True)
 DARK = dict(PANEL, base='3A2D2A', line='1E1513', knot='17100E', core='0A0605', sapwood='463733', gapc='0C0706',
             var=.07, streak=.10, fine=.05, grain=.7, knots=2.0)
 
 make('panel_vegg', 2048, 2048, 20, .117, 2.34, PANEL, 11)
-make('panel_tak', 2048, 4096, 20, .117, 4.68, dict(PANEL, joints=True, base='D0C9C4', knots=4.2), 23)
+make('panel_tak', 2048, 4096, 20, .117, 4.68, dict(PANEL, joints=True, base='C7C2C0', knots=4.2), 23)
 make('gulv', 4096, 4096, 23, .137, 4.72, FLOOR, 37)
 make('panel_mork', 1024, 1024, 10, .117, 1.17, DARK, 51)

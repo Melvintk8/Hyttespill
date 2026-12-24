@@ -18,15 +18,12 @@ public class Hand : MonoBehaviour
     [SerializeField] Text hint;
     [SerializeField] Vinkjeller kjeller;
     [SerializeField] Flaskevisning flaskePrefab;
+    [SerializeField] Hender hender;
 
     [Header("Sikte")]
     [SerializeField] float rekkevidde = 1.8f;
     [Tooltip("Hvor langt fra midten av siktet en flaske kan være, i meter.")]
     [SerializeField] float slingring = 0.06f;
-
-    [Header("Flasken i hånden")]
-    [SerializeField] Vector3 handposisjon = new Vector3(0.30f, -0.27f, 0.52f);
-    [SerializeField] Vector3 handrotasjon = new Vector3(75f, 20f, 0f);
 
     InputAction bruk, tilbake, taUt, bred, valg1, valg2;
     Vinskap[] skap;
@@ -120,10 +117,10 @@ public class Hand : MonoBehaviour
         holdt = f;
         holdtErBred = f.ekstraPlass != "";
         velgerUttak = false;
-        iHanden = Instantiate(flaskePrefab, kamera);
+        iHanden = Instantiate(flaskePrefab, hender.Flaskegrep);
         iHanden.VisType(kjeller.Samling.FinnVin(f.vinId).type);
-        iHanden.transform.localPosition = handposisjon;
-        iHanden.transform.localRotation = Quaternion.Euler(handrotasjon);
+        hender.Holder = true;
+        hender.KomFra(Punkt(f.plass));
         kjeller.FlaskeIHanden = f.id;
     }
 
@@ -132,6 +129,7 @@ public class Hand : MonoBehaviour
         if (iHanden != null) Destroy(iHanden.gameObject);
         iHanden = null;
         holdt = null;
+        hender.Holder = false;
         velgerUttak = false;
         VisForslag(null, null, "");
         kjeller.FlaskeIHanden = "";
@@ -143,7 +141,9 @@ public class Hand : MonoBehaviour
     {
         if (tilbake.WasPressedThisFrame())
         {
+            string hjem = holdt.plass;
             Slipp();
+            hender.KomFra(Punkt(hjem));
             return "";
         }
         if (taUt.WasPressedThisFrame())
@@ -175,8 +175,12 @@ public class Hand : MonoBehaviour
 
     async Task SettInn(string plass, string ekstra)
     {
-        if (plass != holdt.plass || ekstra != holdt.ekstraPlass) await Lagre(() => kjeller.Samling.FlyttAsync(holdt.id, plass, ekstra), "");
-        else Slipp();
+        if (plass != holdt.plass || ekstra != holdt.ekstraPlass) await Lagre(() => kjeller.Samling.FlyttAsync(holdt.id, plass, ekstra), "", plass);
+        else
+        {
+            Slipp();
+            hender.KomFra(Punkt(plass));
+        }
     }
 
     string VelgUttak()
@@ -190,13 +194,16 @@ public class Hand : MonoBehaviour
     }
 
     /// <summary>Venter på lagringen. Går den galt, legges flasken tilbake der den sto.</summary>
-    async Task Lagre(Func<Task<Resultat>> oppgave, string bekreftelse)
+    async Task Lagre(Func<Task<Resultat>> oppgave, string bekreftelse, string settesPa = null)
     {
         lagrer = true;              // før lagringen starter, for den kan bli ferdig med en gang
         Resultat r = await oppgave();
         lagrer = false;
         if (this == null) return;
+        string gammel = holdt?.plass;
         if (holdt != null) Slipp();
+        string satt = r.Ok ? settesPa : gammel;
+        if (!string.IsNullOrEmpty(satt)) hender.KomFra(Punkt(satt));
         Meld(r.Ok ? bekreftelse : r.Feil);
     }
 
@@ -218,6 +225,14 @@ public class Hand : MonoBehaviour
         // Plassen flasken kom fra, er ledig så lenge den er i hånden
         if (holdt.plass != "") ledige.Add(holdt.plass);
         if (holdt.ekstraPlass != "") ledige.Add(holdt.ekstraPlass);
+    }
+
+    /// <summary>Hvor plassen er i rommet, for hånden som strekker seg dit.</summary>
+    Vector3 Punkt(string plass)
+    {
+        foreach (Vinskap s in skap)
+            if (s.Plass(plass) is Transform t) return t.position;
+        return kamera.position + kamera.forward * 0.5f;
     }
 
     bool Sikt(IEnumerable<string> blant, out Vinskap valgtSkap, out string plass)
@@ -251,7 +266,12 @@ public class Hand : MonoBehaviour
     string Dorhint(Skapdor dor)
     {
         if (dor == null) return "";
-        if (bruk.WasPressedThisFrame()) dor.Veksle();
+        if (bruk.WasPressedThisFrame())
+        {
+            dor.Veksle();
+            if (holdt == null && Physics.Raycast(kamera.position, kamera.forward, out RaycastHit treff, rekkevidde,
+                                                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) hender.TaPa(treff.point);
+        }
         return dor.ErApen ? "E  Lukk vinskapet" : "E  Åpne vinskapet";
     }
 

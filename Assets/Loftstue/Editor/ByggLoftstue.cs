@@ -277,11 +277,11 @@ public static class ByggLoftstue
             l.range = 7f;
             l.intensity = 5f;
             l.useColorTemperature = true;
-            l.colorTemperature = 5600f;
+            l.colorTemperature = 6000f;
             l.shadows = LightShadows.Soft;
             l.shadowNearPlane = 0.1f;
             l.lightmapBakeType = LightmapBakeType.Mixed;
-            l.bounceIntensity = 1.2f;
+            l.bounceIntensity = 0.95f;
         }
 
         var sonde = new GameObject("Refleksjonssonde").AddComponent<ReflectionProbe>();
@@ -310,7 +310,9 @@ public static class ByggLoftstue
         var tone = profil.Add<Tonemapping>();
         tone.mode.Override(TonemappingMode.Neutral);
         var farge = profil.Add<ColorAdjustments>();
-        farge.postExposure.Override(0f);
+        // Avstemt mot bildene fra hytta: gulv, tak, vegger og dører målt i fem vinkler
+        farge.postExposure.Override(-0.3f);
+        farge.contrast.Override(8f);
         foreach (VolumeComponent c in profil.components) AssetDatabase.AddObjectToAsset(c, profil);
         AssetDatabase.SaveAssets();
         var volum = new GameObject("Etterbehandling").AddComponent<Volume>();
@@ -410,6 +412,7 @@ public static class ByggLoftstue
         hand.ApplyModifiedPropertiesWithoutUndo();
 
         ByggInnlogging.Bygg();
+        ByggHender.Bygg();
     }
 
     [MenuItem("Hytte/Bak lyset i loftstua")]

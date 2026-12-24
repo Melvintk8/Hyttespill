@@ -47,7 +47,7 @@ def slots():
 def build(r, location, angle):
     """r = modulen build_loftstue_rom (materialer og hjelpere)."""
     G, M = GROUP, r.MAT
-    M.setdefault('v_kropp', r.new_mat('Vinskap_svart', '161517', .42))
+    M.setdefault('v_kropp', r.new_mat('Vinskap_svart', '0C0C0D', .5))
     M.setdefault('v_blank', r.new_mat('Vinskap_svart_blank', '0B0A0C', .08))
     M.setdefault('v_inne', r.new_mat('Vinskap_svart_innside', '09090A', .35))
     M.setdefault('bok', r.new_mat('Hylle_bok', 'DDB48C', .42))

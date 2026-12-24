@@ -29,7 +29,7 @@ def build(r):
 
     mat('hvit_mobel', 'E9E7E3', .4)
     mat('morkt_tre', '2E2724', .5)
-    mat('stoff', 'B5AA9C', .95)
+    mat('stoff', '988E85', .95)
     mat('filt', '9C9B9D', .95)
     mat('lakk_rod', '8E1216', .25)
     mat('lys_rod', '98102A', .45)

@@ -156,6 +156,8 @@ Hvert steg vises fram og godkjennes før neste.
 5. **Møbler og pynt (bygget 2026-12-24, under løpende godkjenning):** hyller, skrivebord, stol, spill, lysestaker, plante.
 6. **Import til Unity (bygget 2026-12-24, under løpende godkjenning):** skala, materialer, lys og kollisjon, så man kan gå rundt i rommet.
 
+7. **Farger og lys avstemt mot bildene (2026-12-24):** gulv, tak, vegger, dører og skap er målt i fem vinkler. Unity og bilde side om side ligger i `docs/bilder/steg7_mot_bildene.jpg`.
+
 Grovmodellen: `Blender/loftstue_grovmodell.blend`, bygget av `Blender/scripts/build_loftstue_grovmodell.py`.
 Å kjøre skriptet på nytt overskriver .blend-filen. Kontrollbilder ligger i `docs/bilder/`.
 

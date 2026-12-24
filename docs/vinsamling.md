@@ -35,12 +35,14 @@ Komponentene legges på og kobles av Hytte > Bygg loftstua på nytt.
 | `Vinkjeller.cs` | Vinkjeller | Holder samlingen som alt i scenen deler |
 | `Vinskap.cs` | Begge vinskapene | Viser flaskene på plassene sine, og finner plassen det siktes på |
 | `Hand.cs` | Spiller | Åpner skap, tar, flytter og tar ut flasker |
+| `Hender.cs` | Spiller | Viser hendene: svinger når du går, strekker seg mot dører og hyller, og holder flasken |
 | `Innloggingsvindu.cs` | Skjerm | Innlogging, glemt passord og navn. Spilleren står stille til det er lukket |
 | `Meny/Vinmeny.cs` | Skjerm | Menyen «Vinsamling». Bygger sidene når spillet starter. I Inspector: Kjeller, Spiller og Hand |
 | `Flaskevisning.cs` | Flaskeprefaben | Kapselfarge etter vintype, og bredere form for brede flasker |
 
 - Spillet spør etter innlogging. «Se deg rundt med prøveviner» bruker oppdiktede viner i `vinsamling_prove.json`, og rører aldri den ekte samlingen. **Prøvesamling** på Vinkjeller hopper rett til prøvevinene.
 - Hytte > Legg innlogging og vinmeny i scenen bygger bare disse på nytt, uten å røre lyset.
+- Hytte > Legg hendene i scenen bygger bare hendene på nytt. Modellen kommer fra `Blender/scripts/build_hender.py`. Stilling og sving justeres på Hender i Inspector.
 - En flaske i hånden står fortsatt på den gamle plassen i samlingen til den er satt inn eller tatt ut.
 - Kapselfarger: rød, hvit, rosa og gull for rødvin, hvitvin, rosé og musserende, ellers sort. Fargene viser typen, ikke hvordan den ekte flasken ser ut.
 
@@ -50,7 +52,7 @@ Komponentene legges på og kobles av Hytte > Bygg loftstua på nytt.
 | Fil i `Assets/Skript/Meny` | Side |
 |---|---|
 | `Vinoversikt.cs` | Listen, med søk, filtre og sortering |
-| `Vindetaljer.cs` | Én vin med flasker, uttatte flasker og historikk. Her ligger også siste hendelser |
+| `Vindetaljer.cs` | Én vin med flasker, uttatte flasker og historikk. Her ligger også siste hendelser, og skjemaet for kjøpsdato, pris og notater på én flaske |
 | `Vinmat.cs` | Velg en matrett, og få forslag blant vinene på hytta |
 | `Vinskjema.cs` | Ny vin, flere flasker og redigering |
 | `Plassvelger.cs` | Begge skapene sett forfra |
@@ -77,6 +79,7 @@ Komponentene legges på og kobles av Hytte > Bygg loftstua på nytt.
 - Passordet lagres ikke. `innlogging.json` i spillets datamappe holder brukeren innlogget.
 
 ## Regler
+- Mange flasker lagres åtte om gangen. Stopper det underveis, beholdes de som er lagret, og menyen sier hvor mange som mangler.
 - Antall er alltid antall flasker som er på hytta. Det lagres ikke som eget tall.
 - En flaske kan stå på hytta uten plass i et skap.
 - En bred flaske tar to naboplasser i samme lag.
