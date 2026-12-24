@@ -1,0 +1,10 @@
+{
+    "name": "Hytte.Kjeller.Tester",
+    "rootNamespace": "Hytte.Kjeller.Tester",
+    "references": ["Hytte.Kjeller", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}
