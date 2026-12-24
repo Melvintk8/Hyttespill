@@ -56,6 +56,7 @@ Komponentene legges på og kobles av Hytte > Bygg loftstua på nytt.
 | `Vinmat.cs` | Velg en matrett, og få forslag blant vinene på hytta |
 | `Vinskjema.cs` | Ny vin, flere flasker og redigering |
 | `Plassvelger.cs` | Begge skapene sett forfra |
+| `Infokort.cs` | Ikke en side, men kortet som vises med I når du holder en flaske: mat, servering, lagring og egne notater. `Hand.cs` lager det når spillet kjører, så ingenting skal kobles i Inspector |
 | `Bilder.cs` | Velger og krymper bilder, og husker dem som er hentet |
 | `Ui.cs` | Farger, størrelser, knapper og felt |
 

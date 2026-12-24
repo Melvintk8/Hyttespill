@@ -97,7 +97,7 @@ public class Vindetaljer : Vinmeny.Side
         Opplysning(kort.transform, "Stil", s.navn);
         Opplysning(kort.transform, "Smaksprofil", s.smak);
         Opplysning(kort.transform, "Serveres", s.temperatur);
-        Opplysning(kort.transform, "Passer til", string.Join(", ", s.mat.OrderByDescending(m => m.poeng).Select((m, i) => i == 0 ? Vinkunnskap.Navn(m.rett) : Vinkunnskap.Navn(m.rett).ToLowerInvariant())));
+        Opplysning(kort.transform, "Passer til", PasserTil(s));
         Opplysning(kort.transform, "Til hverdags", s.hverdag);
         Opplysning(kort.transform, "Spesiell middag", s.spesielt);
         Opplysning(kort.transform, "Tips", s.servering);
@@ -107,11 +107,15 @@ public class Vindetaljer : Vinmeny.Side
 
     void Overskrift(string tekst) => Ui.Mal(Ui.Skrift(innhold, tekst, Ui.Stor, Ui.Lys, TextAnchor.LowerLeft, true), -1f, 64f);
 
-    static void Opplysning(Transform f, string navn, string verdi)
+    /// <summary>Matrettene stilen passer til, de beste først.</summary>
+    public static string PasserTil(Vinstil s) => string.Join(", ", s.mat.OrderByDescending(m => m.poeng)
+        .Select((m, i) => i == 0 ? Vinkunnskap.Navn(m.rett) : Vinkunnskap.Navn(m.rett).ToLowerInvariant()));
+
+    public static void Opplysning(Transform f, string navn, string verdi, float merkebredde = 260f, int storrelse = Ui.Vanlig, Color? farge = null)
     {
         RectTransform rad = Ui.Rad(Ui.Ny(navn, f), 16f, 0, 0, TextAnchor.UpperLeft);
-        Ui.Mal(Ui.Skrift(rad, navn, Ui.Vanlig, Ui.Dempet, TextAnchor.UpperLeft), 260f);
-        Text t = Ui.Skrift(rad, verdi == "" ? "Ikke fylt ut" : verdi, Ui.Vanlig, verdi == "" ? new Color(Ui.Dempet.r, Ui.Dempet.g, Ui.Dempet.b, 0.6f) : Ui.Lys, TextAnchor.UpperLeft);
+        Ui.Mal(Ui.Skrift(rad, navn, storrelse, Ui.Dempet, TextAnchor.UpperLeft), merkebredde);
+        Text t = Ui.Skrift(rad, verdi == "" ? "Ikke fylt ut" : verdi, storrelse, verdi == "" ? new Color(Ui.Dempet.r, Ui.Dempet.g, Ui.Dempet.b, 0.6f) : farge ?? Ui.Lys, TextAnchor.UpperLeft);
         t.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
     }
 

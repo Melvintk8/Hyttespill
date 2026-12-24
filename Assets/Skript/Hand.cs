@@ -25,11 +25,12 @@ public class Hand : MonoBehaviour
     [Tooltip("Hvor langt fra midten av siktet en flaske kan være, i meter.")]
     [SerializeField] float slingring = 0.06f;
 
-    InputAction bruk, tilbake, taUt, bred, valg1, valg2;
+    InputAction bruk, tilbake, taUt, bred, info, valg1, valg2;
     Vinskap[] skap;
     Flaske holdt;
     bool holdtErBred, velgerUttak, lagrer, varLast;
     Flaskevisning iHanden, forslag;
+    Infokort kort;
     readonly HashSet<string> ledige = new HashSet<string>();
     string melding = "";
     float meldingTil;
@@ -40,6 +41,7 @@ public class Hand : MonoBehaviour
         tilbake = Knapp("<Keyboard>/q", "<Mouse>/rightButton", "<Gamepad>/buttonNorth");
         taUt = Knapp("<Keyboard>/f", "<Gamepad>/buttonWest");
         bred = Knapp("<Keyboard>/b", "<Gamepad>/rightShoulder");
+        info = Knapp("<Keyboard>/i", "<Gamepad>/dpad/up");
         valg1 = Knapp("<Keyboard>/1", "<Keyboard>/numpad1", "<Gamepad>/dpad/left");
         valg2 = Knapp("<Keyboard>/2", "<Keyboard>/numpad2", "<Gamepad>/dpad/right");
         skap = FindObjectsByType<Vinskap>();
@@ -52,7 +54,7 @@ public class Hand : MonoBehaviour
         return a;
     }
 
-    InputAction[] Alle => new[] { bruk, tilbake, taUt, bred, valg1, valg2 };
+    InputAction[] Alle => new[] { bruk, tilbake, taUt, bred, info, valg1, valg2 };
 
     void OnEnable()
     {
@@ -66,6 +68,7 @@ public class Hand : MonoBehaviour
         foreach (InputAction a in Alle) a.Disable();
         kjeller.Endret -= SamlingEndret;
         if (hint != null) VisTekst("");
+        if (hint != null) kort?.Skjul();
     }
 
     void OnDestroy()
@@ -131,6 +134,7 @@ public class Hand : MonoBehaviour
         holdt = null;
         hender.Holder = false;
         velgerUttak = false;
+        kort?.Skjul();
         VisForslag(null, null, "");
         kjeller.FlaskeIHanden = "";
     }
@@ -152,8 +156,9 @@ public class Hand : MonoBehaviour
             return "";
         }
         if (bred.WasPressedThisFrame()) holdtErBred = !holdtErBred;
+        if (info.WasPressedThisFrame()) VekslInfo();
 
-        string felles = $"\nQ  Sett tilbake    F  Ta ut av samlingen    B  {(holdtErBred ? "Vanlig flaske" : "Bred flaske, to plasser")}";
+        string felles = $"\nI  {(kort != null && kort.Synlig ? "Skjul info" : "Info og mat")}    Q  Sett tilbake    F  Ta ut av samlingen    B  {(holdtErBred ? "Vanlig flaske" : "Bred flaske, to plasser")}";
         Skapdor dor = DorISiktet(out bool pekerPaBladet);
         if (!pekerPaBladet && Sikt(ledige.Where(p => !holdtErBred || Nabo(p) != ""), out Vinskap s, out string plass))
         {
@@ -169,6 +174,18 @@ public class Hand : MonoBehaviour
         VisForslag(null, null, "");
         string d = Dorhint(dor);
         return (d == "" ? Vinnavn(holdt) : d) + felles;
+    }
+
+    void VekslInfo()
+    {
+        if (kort != null && kort.Synlig) kort.Skjul();
+        else VisInfo();
+    }
+
+    void VisInfo()
+    {
+        if (kort == null) kort = new Infokort(hint.canvas.rootCanvas.transform);
+        kort.Vis(kjeller.Samling.FinnVin(holdt.vinId), holdt, kjeller.Samling.AntallPaHytta(holdt.vinId));
     }
 
     string Nabo(string plass) => Plassregister.Naboer(plass).Select(p => p.Id).FirstOrDefault(ledige.Contains) ?? "";
@@ -222,6 +239,7 @@ public class Hand : MonoBehaviour
             Meld("Flasken er endret av noen andre.");
             return;
         }
+        if (kort != null && kort.Synlig) VisInfo();         // noen andre kan ha rettet vinen
         // Plassen flasken kom fra, er ledig så lenge den er i hånden
         if (holdt.plass != "") ledige.Add(holdt.plass);
         if (holdt.ekstraPlass != "") ledige.Add(holdt.ekstraPlass);
