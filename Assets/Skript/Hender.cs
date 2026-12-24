@@ -57,12 +57,12 @@ public class Hender : MonoBehaviour
     }
 
     /// <summary>Strekker høyre hånd ut mot et punkt og trekker den tilbake, for eksempel når en dør åpnes.</summary>
-    public void TaPa(Vector3 punkt) => Start(punkt, 0.55f, true);
+    public void TaPa(Vector3 punkt) => Strekk(punkt, 0.55f, true);
 
     /// <summary>Hånden starter ved punktet og kommer tilbake til spilleren, for eksempel med en flaske fra hylla.</summary>
-    public void KomFra(Vector3 punkt) => Start(punkt, 0.45f, false);
+    public void KomFra(Vector3 punkt) => Strekk(punkt, 0.45f, false);
 
-    void Start(Vector3 punkt, float sekunder, bool begge)
+    void Strekk(Vector3 punkt, float sekunder, bool begge)
     {
         mal = punkt;
         varighet = tid = sekunder;
