@@ -263,6 +263,54 @@ namespace Hytte.Kjeller.Tester
             Assert.AreEqual(1, kall);
         }
 
+        /// <summary>Teller lagringene, og mister nettet etter et valgt antall.</summary>
+        class TellendeLager : IVinlager
+        {
+            readonly IVinlager indre;
+            public int Lagringer, StoppEtter = int.MaxValue, Storste;
+            public TellendeLager(IVinlager indre) { this.indre = indre; }
+            public Task<Samlingsdata> HentAsync() => indre.HentAsync();
+            public Task<Samlingsdata> SkrivAsync(Endringssett e)
+            {
+                if (Lagringer >= StoppEtter) return Task.FromException<Samlingsdata>(new LagringsFeil("Ingen kontakt med databasen."));
+                Lagringer++;
+                Storste = Math.Max(Storste, e.flasker.Count);
+                return indre.SkrivAsync(e);
+            }
+        }
+
+        [Test]
+        public void MangeFlaskerLagresIFlereOmganger()
+        {
+            var lager = new TellendeLager(new FilVinlager(sti));
+            var v = new Vinsamling(lager, () => "Kari");
+            Ok(v.HentAsync());
+            // Alle plassene, med de øverste lagene først i listen
+            string[] plasser = Plassregister.Alle.OrderByDescending(p => p.Lag).Select(p => p.Id).ToArray();
+            string id = Ok(v.RegistrerVinAsync(Eksempel(), Nye(129, plasser)));
+            Assert.AreEqual(129, v.AntallPaHytta(id));
+            Assert.AreEqual(0, v.LedigePlasser().Count);
+            Assert.AreEqual(17, lager.Lagringer);
+            Assert.AreEqual(Vinsamling.FlaskerOmGangen, lager.Storste);
+        }
+
+        [Test]
+        public void StoppUnderveisBeholderDetSomErLagret()
+        {
+            var lager = new TellendeLager(new FilVinlager(sti)) { StoppEtter = 2 };
+            var v = new Vinsamling(lager, () => "Kari");
+            Ok(v.HentAsync());
+            Resultat r = v.RegistrerVinAsync(Eksempel(), Nye(30)).GetAwaiter().GetResult();
+            Assert.IsFalse(r.Ok);
+            StringAssert.Contains("Bare 16 av 30", r.Feil);
+            Assert.AreEqual(16, v.AntallPaHytta(r.VinId));
+            // En feil som kan oppdages på forhånd, stopper alt før noe lagres
+            lager.StoppEtter = int.MaxValue;
+            int for_ = lager.Lagringer;
+            Feiler(v.LeggTilFlaskerAsync(r.VinId, Nye(20, Enumerable.Repeat("svart_1_foran_1", 12).ToArray())), "opptatt");
+            Assert.AreEqual(for_, lager.Lagringer);
+        }
+
         class LagerUtenNett : IVinlager
         {
             public Task<Samlingsdata> HentAsync() => Task.FromResult(new Samlingsdata());

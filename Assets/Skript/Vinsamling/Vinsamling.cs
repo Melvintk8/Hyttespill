@@ -19,6 +19,8 @@ namespace Hytte.Kjeller
 
         internal static Resultat Bra(string vinId) => new Resultat { Ok = true, VinId = vinId };
         internal static Resultat Feilet(string feil) => new Resultat { Feil = feil };
+        /// <summary>Vinen finnes, men ikke alle flaskene kom med.</summary>
+        internal static Resultat Delvis(string vinId, string feil) => new Resultat { Feil = feil, VinId = vinId };
         internal static Resultat Duplikat(List<Vin> like) => new Resultat { Feil = "Denne vinen ser ut til å være registrert fra før.", Duplikater = like };
     }
 
@@ -40,6 +42,9 @@ namespace Hytte.Kjeller
     /// </summary>
     public class Vinsamling
     {
+        /// <summary>Databasen har grenser for hvor mye som kan lagres i ett. Flere flasker enn dette lagres i flere omganger.</summary>
+        public const int FlaskerOmGangen = 8;
+
         readonly IVinlager lager;
         readonly Func<string> hvem;
         readonly Func<DateTime> klokke;
@@ -136,9 +141,12 @@ namespace Hytte.Kjeller
         /// Duplikater fylles ut. Kall på nytt med tillatDuplikat hvis brukeren vil registrere likevel,
         /// eller bruk LeggTilFlaskerAsync på vinen som finnes.
         /// </summary>
-        public Task<Resultat> RegistrerVinAsync(Vin vin, NyeFlasker flasker, bool tillatDuplikat = false)
+        public async Task<Resultat> RegistrerVinAsync(Vin vin, NyeFlasker flasker, bool tillatDuplikat = false)
         {
-            return EndreAsync(e =>
+            string stopp = SjekkNye(flasker);
+            if (stopp != null) return Resultat.Feilet(stopp);
+            List<NyeFlasker> deler = Del(flasker);
+            Resultat r = await EndreAsync(e =>
             {
                 Vin ny = Samlingsregler.Kopi(vin);
                 ny.id = NyId();
@@ -150,12 +158,57 @@ namespace Hytte.Kjeller
 
                 e.viner.Add(ny);
                 Logg(e, Hendelsestype.VinRegistrert, ny.id);
-                feil = LagFlasker(e, ny.id, flasker);
+                feil = LagFlasker(e, ny.id, deler[0]);
                 return feil == null ? Resultat.Bra(ny.id) : Resultat.Feilet(feil);
             });
+            return r.Ok ? await LagreRestenAsync(r.VinId, deler, flasker.antall) : r;
         }
 
-        public Task<Resultat> LeggTilFlaskerAsync(string vinId, NyeFlasker flasker)
+        public async Task<Resultat> LeggTilFlaskerAsync(string vinId, NyeFlasker flasker)
+        {
+            string stopp = SjekkNye(flasker);
+            if (stopp != null) return Resultat.Feilet(stopp);
+            List<NyeFlasker> deler = Del(flasker);
+            Resultat r = await LeggTilDelAsync(vinId, deler[0]);
+            return r.Ok ? await LagreRestenAsync(vinId, deler, flasker.antall) : r;
+        }
+
+        /// <summary>Lagrer resten av en stor registrering. Stopper den underveis, er det som er lagret, fortsatt riktig.</summary>
+        async Task<Resultat> LagreRestenAsync(string vinId, List<NyeFlasker> deler, int antall)
+        {
+            int lagret = deler[0].antall;
+            foreach (NyeFlasker del in deler.Skip(1))
+            {
+                Resultat r = await LeggTilDelAsync(vinId, del);
+                if (!r.Ok) return Resultat.Delvis(vinId, $"Bare {lagret} av {antall} flasker ble lagret. Legg til resten på nytt. {r.Feil}");
+                lagret += del.antall;
+            }
+            return Resultat.Bra(vinId);
+        }
+
+        /// <summary>Nederste lag først, for det øverste kan bare brukes når laget under er fullt.</summary>
+        static List<NyeFlasker> Del(NyeFlasker n)
+        {
+            List<string> plasser = n.plasser.OrderBy(p => Plassregister.Finn(p)?.Lag ?? 0).ToList();
+            var deler = new List<NyeFlasker>();
+            for (int i = 0; i < n.antall; i += FlaskerOmGangen)
+                deler.Add(new NyeFlasker
+                {
+                    antall = Math.Min(FlaskerOmGangen, n.antall - i), plasser = plasser.Skip(i).Take(FlaskerOmGangen).ToList(),
+                    kjopsdato = n.kjopsdato, prisOre = n.prisOre, notater = n.notater
+                });
+            return deler;
+        }
+
+        /// <summary>Sjekker hele registreringen før noe lagres.</summary>
+        string SjekkNye(NyeFlasker n)
+        {
+            if (n.antall < 1 || n.antall > Plassregister.Alle.Count) return $"Antallet må være mellom 1 og {Plassregister.Alle.Count}.";
+            if (n.plasser.Count > n.antall) return "Det er valgt flere plasser enn flasker.";
+            return SjekkKjop(n.kjopsdato, n.prisOre) ?? SjekkPlassering(n.plasser.Select((p, i) => new Flaske { id = "ny" + i, plass = p ?? "" }).ToList());
+        }
+
+        Task<Resultat> LeggTilDelAsync(string vinId, NyeFlasker flasker)
         {
             return EndreAsync(e =>
             {
@@ -311,11 +364,6 @@ namespace Hytte.Kjeller
 
         string LagFlasker(Endringssett e, string vinId, NyeFlasker n)
         {
-            if (n.antall < 1 || n.antall > Plassregister.Alle.Count) return $"Antallet må være mellom 1 og {Plassregister.Alle.Count}.";
-            if (n.plasser.Count > n.antall) return "Det er valgt flere plasser enn flasker.";
-            string feil = SjekkKjop(n.kjopsdato, n.prisOre);
-            if (feil != null) return feil;
-
             var nye = new List<Flaske>();
             for (int i = 0; i < n.antall; i++)
             {
@@ -325,7 +373,7 @@ namespace Hytte.Kjeller
                     kjopsdato = n.kjopsdato ?? "", prisOre = n.prisOre, notater = (n.notater ?? "").Trim()
                 });
             }
-            feil = SjekkPlassering(nye);
+            string feil = SjekkPlassering(nye);
             if (feil != null) return feil;
             foreach (Flaske f in nye)
             {

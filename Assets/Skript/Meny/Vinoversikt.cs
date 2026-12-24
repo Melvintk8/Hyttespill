@@ -12,7 +12,7 @@ public class Vinoversikt : Vinmeny.Side
     readonly Vinmeny meny;
     readonly Vinfilter filter = new Vinfilter();
     readonly InputField sok;
-    readonly Text type, land, region, argang, sortering, vis, tomt;
+    readonly Text type, land, region, drue, argang, sortering, vis, tomt;
     readonly RectTransform liste;
     readonly List<Rad> rader = new List<Rad>();
 
@@ -33,12 +33,13 @@ public class Vinoversikt : Vinmeny.Side
         Ui.Rad(side, 32f, 0, 0, TextAnchor.UpperLeft).GetComponent<HorizontalLayoutGroup>().childForceExpandHeight = true;
 
         Image filtre = Ui.Mal(Ui.Boks("Filtre", side, Ui.Flate), 400f);
-        Ui.Kolonne(filtre, 14f, 24, 24);
+        Ui.Kolonne(filtre, 10f, 24, 20);
         sok = Ui.Skrivefelt(filtre.transform, "Søk i samlingen");
         sok.onValueChanged.AddListener(t => { filter.tekst = t; Oppdater(); });
         type = Valg(filtre.transform, "Type", VelgType);
         land = Valg(filtre.transform, "Land", () => VelgBlant("Land", v => v.land, filter.land, s => filter.land = s));
         region = Valg(filtre.transform, "Region", () => VelgBlant("Region", v => v.region, filter.region, s => filter.region = s));
+        drue = Valg(filtre.transform, "Drue", VelgDrue);
         argang = Valg(filtre.transform, "Årgang", () => VelgBlant("Årgang", v => v.argang == 0 ? "" : v.argang.ToString(), Argang, s => filter.argang = s == "" ? 0 : int.Parse(s)));
         sortering = Valg(filtre.transform, "Sorter etter", VelgSortering);
         vis = Valg(filtre.transform, "Vis", () => { filter.barePaHytta = !filter.barePaHytta; Oppdater(); });
@@ -78,8 +79,18 @@ public class Vinoversikt : Vinmeny.Side
         meny.Velg(tittel, valg.Count == 1 ? "Ingen av vinene har dette fylt ut ennå." : "", valg.ToArray());
     }
 
-    public static IEnumerable<string> Verdier(Vinsamling samling, Func<Vin, string> hent) =>
-        samling.Viner.Select(hent).Where(s => s != "").GroupBy(Sok.Normaliser).Select(g => g.First())
+    void VelgDrue()
+    {
+        var valg = new List<(string, Action)> { ("Alle", () => { filter.drue = ""; Oppdater(); }) };
+        foreach (string d in Ulike(meny.Samling.Viner.SelectMany(v => v.druer))) valg.Add((d, () => { filter.drue = d; Oppdater(); }));
+        meny.Velg("Drue", valg.Count == 1 ? "Ingen av vinene har dette fylt ut ennå." : "", valg.ToArray());
+    }
+
+    static IEnumerable<string> Verdier(Vinsamling samling, Func<Vin, string> hent) =>
+        Ulike(samling.Viner.Select(hent));
+
+    static IEnumerable<string> Ulike(IEnumerable<string> alle) =>
+        alle.Where(s => s != "").GroupBy(Sok.Normaliser).Select(g => g.First())
             .OrderBy(s => s, StringComparer.Create(CultureInfo.GetCultureInfo("nb-NO"), true));
 
     void VelgSortering()
@@ -93,7 +104,7 @@ public class Vinoversikt : Vinmeny.Side
     void Nullstill()
     {
         filter.type = null;
-        filter.land = filter.region = filter.tekst = "";
+        filter.land = filter.region = filter.drue = filter.tekst = "";
         filter.argang = 0;
         filter.barePaHytta = true;
         filter.sortering = Sortering.Navn;
@@ -107,6 +118,7 @@ public class Vinoversikt : Vinmeny.Side
         type.text = filter.type == null ? "Alle" : Tekster.Navn(filter.type.Value);
         land.text = filter.land == "" ? "Alle" : filter.land;
         region.text = filter.region == "" ? "Alle" : filter.region;
+        drue.text = filter.drue == "" ? "Alle" : filter.drue;
         argang.text = Argang == "" ? "Alle" : Argang;
         sortering.text = filter.sortering == Sortering.Argang ? (filter.synkende ? "Årgang, nyeste først" : "Årgang, eldste først") : filter.sortering.ToString();
         vis.text = filter.barePaHytta ? "Bare viner på hytta" : "Også viner som er tomme";

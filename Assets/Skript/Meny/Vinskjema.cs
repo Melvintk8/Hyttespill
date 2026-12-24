@@ -92,7 +92,7 @@ public class Vinskjema : Vinmeny.Side
         return k;
     }
 
-    static RectTransform To(Transform f)
+    public static RectTransform To(Transform f)
     {
         RectTransform r = Ui.Rad(Ui.Ny("To", f), 20f);
         r.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
@@ -109,7 +109,7 @@ public class Vinskjema : Vinmeny.Side
         return k;
     }
 
-    static InputField Felt(Transform f, string merke, string hint, string verdi, InputField.ContentType type = InputField.ContentType.Standard, bool flere = false) =>
+    public static InputField Felt(Transform f, string merke, string hint, string verdi, InputField.ContentType type = InputField.ContentType.Standard, bool flere = false) =>
         Ui.Skrivefelt(Merket(f, merke), hint, verdi, type, flere);
 
     static Text Valgfelt(Transform f, string merke, Action trykk)
@@ -204,8 +204,7 @@ public class Vinskjema : Vinmeny.Side
     public override bool KanLukkes()
     {
         if (Innhold() == start) return true;
-        meny.Velg("Forkaste det du har skrevet?", "", ("Fortsett å skrive", null), ("Forkast", meny.GaTilbake));
-        return false;
+        return meny.SporOmForkast();
     }
 
     void Lagre(bool tillatDuplikat)
@@ -257,6 +256,13 @@ public class Vinskjema : Vinmeny.Side
 
     Action<Resultat> Mislyktes(NyeFlasker flasker) => r =>
     {
+        if (r.VinId != "")
+        {
+            // Bare noen av flaskene kom med. Vis vinen, så skjemaet ikke lagres en gang til.
+            meny.Bytt(new Vindetaljer(meny, r.VinId));
+            meny.Velg("Ikke alle flaskene ble lagret", r.Feil, ("Greit", null));
+            return;
+        }
         if (r.Duplikater.Count == 0) return;
         Vin like = r.Duplikater[0];
         meny.Velg("Vinen er registrert fra før", Vinmeny.Slatt(Vinmeny.Navn(like), like.produsent) + $" har {meny.Samling.AntallPaHytta(like.id)} på hytta.",

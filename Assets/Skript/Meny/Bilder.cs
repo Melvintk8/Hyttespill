@@ -197,7 +197,7 @@ public static class Bildefil
 
     // --- Filvelgere ---------------------------------------------------------------------
 
-    static string VelgMac() => Start("/usr/bin/osascript", "-e",
+    static string VelgMac() => Start("/usr/bin/osascript", "-e", "activate", "-e",
         "POSIX path of (choose file with prompt \"Velg et bilde av flasken\" of type {\"public.image\"})").Trim();
 
     static string Start(string program, params string[] argumenter)

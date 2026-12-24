@@ -89,7 +89,8 @@ public class Hand : MonoBehaviour
             return;
         }
 
-        string tekst = kjeller.Feil != "" ? kjeller.Feil : holdt == null ? TomHand() : velgerUttak ? VelgUttak() : FullHand();
+        string tekst = holdt == null ? TomHand() : velgerUttak ? VelgUttak() : FullHand();
+        if (kjeller.Feil != "") tekst = tekst == "" ? kjeller.Feil : kjeller.Feil + "\n" + tekst;
         VisTekst(Time.time < meldingTil ? melding : tekst);
     }
 

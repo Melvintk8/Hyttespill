@@ -63,7 +63,8 @@ public class Vindetaljer : Vinmeny.Side
         foreach (Flaske f in flasker.OrderBy(f => f.plass == "").ThenBy(f => f.plass, StringComparer.Ordinal))
         {
             RectTransform rad = Flaskerad(Vinmeny.Sted(f), Vinmeny.Slatt(f.ekstraPlass == "" ? "" : "bred flaske", Kjop(f), f.notater));
-            Ui.Knapp(rad, "Flytt", () => Flytt(f));
+            Ui.Knapp(rad, "Rediger flaske", () => meny.Bytt(new Flaskeskjema(meny, f) { Forrige = Igjen }));
+            Ui.Knapp(rad, f.plass == "" ? "Velg plass" : "Flytt", () => Flytt(f));
             Ui.Knapp(rad, "Ta ut", () => TaUt(v, f));
         }
 
@@ -147,6 +148,46 @@ public class Vindetaljer : Vinmeny.Side
         void Ut(bool drukket) => meny.Kjor(() => meny.Samling.TaUtAsync(f.id, drukket), drukket ? "Registrert som drukket." : "Flasken er fjernet.");
         meny.Velg($"Ta ut {Vinmeny.Navn(v)}?", Vinmeny.Sted(f) + ". Du kan angre det senere.",
             ("Den er drukket", () => Ut(true)), ("Fjernet av annen grunn", () => Ut(false)), ("Avbryt", null));
+    }
+}
+
+/// <summary>Kjøpsdato, pris og notater for én flaske.</summary>
+public class Flaskeskjema : Vinmeny.Side
+{
+    readonly Vinmeny meny;
+    readonly Flaske flaske;
+    readonly InputField dato, pris, notater;
+    readonly string start;
+
+    public Flaskeskjema(Vinmeny meny, Flaske flaske)
+    {
+        this.meny = meny;
+        this.flaske = flaske;
+        RectTransform side = Ui.Kolonne(meny.NySide("Flaskeskjema"), 20f);
+        Rot = side.gameObject;
+        RectTransform topp = Ui.Rad(Ui.Ny("Topp", side), 20f);
+        Ui.Knapp(topp, "Avbryt", meny.Tilbake);
+        Ui.Mal(Ui.Skrift(topp, $"{Vinmeny.Navn(meny.Samling.FinnVin(flaske.vinId))}, {Vinmeny.Sted(flaske)}", Ui.Stor, Ui.Lys, TextAnchor.MiddleLeft, true), -1f, 64f, 1f);
+        Ui.Knapp(topp, "Lagre", Lagre, Ui.Vinrod);
+        RectTransform to = Vinskjema.To(side);
+        dato = Vinskjema.Felt(to, "Kjøpsdato", "dd.mm.åååå", Vinskjema.VisDato(flaske.kjopsdato));
+        pris = Vinskjema.Felt(to, "Pris", "Kroner", flaske.prisOre == Flaske.UkjentPris ? "" : Vinskjema.VisPris(flaske.prisOre));
+        notater = Vinskjema.Felt(side, "Notater om flasken", "For eksempel hvor den er kjøpt", flaske.notater, InputField.ContentType.Standard, true);
+        start = Innhold();
+    }
+
+    string Innhold() => $"{dato.text}|{pris.text}|{notater.text}";
+
+    public override bool KanLukkes() => Innhold() == start || meny.SporOmForkast();
+
+    void Lagre()
+    {
+        if (!Vinskjema.LesDato(dato.text, out string kjopt)) { meny.Meld("Skriv kjøpsdatoen som dd.mm.åååå."); return; }
+        if (!Vinskjema.LesPris(pris.text, out int ore)) { meny.Meld("Prisen må være et tall, for eksempel 249,90."); return; }
+        flaske.kjopsdato = kjopt;
+        flaske.prisOre = ore;
+        flaske.notater = notater.text;
+        meny.Kjor(() => meny.Samling.RedigerFlaskeAsync(flaske), "Lagret.", _ => meny.GaTilbake());
     }
 }
 

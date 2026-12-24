@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Hytte.Kjeller;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -25,7 +26,7 @@ public class Vinmeny : MonoBehaviour
     RectTransform innhold, overliggende;
     Text undertittel, melding;
     float meldingTil;
-    bool jobber;
+    bool jobber, skriver;
     Side na, under;
     Vinoversikt oversikt;
 
@@ -89,7 +90,14 @@ public class Vinmeny : MonoBehaviour
             return;
         }
         if (Time.unscaledTime >= meldingTil) melding.text = kjeller.Feil;
-        if (tilbake.WasPressedThisFrame() && !jobber) Tilbake();
+        // Esc i et skrivefelt går bare ut av feltet
+        if (tilbake.WasPressedThisFrame() && !jobber && !skriver) Tilbake();
+    }
+
+    void LateUpdate()
+    {
+        GameObject felt = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+        skriver = felt != null && felt.TryGetComponent(out InputField f) && f.isFocused;
     }
 
     void Bygg()
@@ -215,6 +223,13 @@ public class Vinmeny : MonoBehaviour
         else if (na.KanLukkes()) GaTilbake();
     }
 
+    /// <summary>Spør før et skjema med endringer lukkes. Gir usann, så svaret avgjør.</summary>
+    public bool SporOmForkast()
+    {
+        Velg("Forkaste det du har skrevet?", "", ("Fortsett å skrive", null), ("Forkast", GaTilbake));
+        return false;
+    }
+
     public void GaTilbake() => Bytt(na?.Forrige?.Invoke() ?? oversikt);
 
     void SamlingEndret()
@@ -229,10 +244,10 @@ public class Vinmeny : MonoBehaviour
 
     // --- Meldinger og valg --------------------------------------------------------------
 
-    public void Meld(string tekst)
+    public void Meld(string tekst, float sekunder = 6f)
     {
         melding.text = tekst;
-        meldingTil = Time.unscaledTime + 6f;
+        meldingTil = Time.unscaledTime + sekunder;
     }
 
     /// <summary>Kjører en lagring mens resten av menyen er låst. etter kalles bare når den gikk bra.</summary>
@@ -260,7 +275,7 @@ public class Vinmeny : MonoBehaviour
             etter?.Invoke(r);
             return;
         }
-        Meld(r != null ? r.Feil : feil);
+        Meld(r != null ? r.Feil : feil, 12f);
         if (r != null) feilet?.Invoke(r);
     }
 

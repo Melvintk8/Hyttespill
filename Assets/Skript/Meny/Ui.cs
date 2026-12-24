@@ -163,6 +163,10 @@ public static class Ui
         f.selectionColor = new Color(0.65f, 0.25f, 0.28f, 0.7f);
         f.navigation = new Navigation { mode = Navigation.Mode.None };
         f.text = verdi;
+        // Unity setter feltet tilbake til slik det var når noen trykker Esc. Her skal teksten bli stående.
+        string skrevet = verdi;
+        f.onValueChanged.AddListener(t => { if (!f.wasCanceled) skrevet = t; });
+        f.onEndEdit.AddListener(_ => { if (f.wasCanceled) f.text = skrevet; });
         return f;
     }
 
