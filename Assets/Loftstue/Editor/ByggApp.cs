@@ -16,7 +16,7 @@ public static class ByggApp
     public static void Nett()
     {
         PlayerSettings.WebGL.template = "PROJECT:Hytte";
-        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;      // Safari tar bare Brotli over https, og da kunne den ikke prøves hjemme
+        PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;  // Firebase Hosting komprimerer selv. Ferdig komprimerte filer blir pakket to ganger, og da starter ikke siden
         PlayerSettings.WebGL.decompressionFallback = false;
         PlayerSettings.WebGL.nameFilesAsHashes = true;                              // så ingen blir sittende med en gammel utgave
         PlayerSettings.WebGL.dataCaching = true;

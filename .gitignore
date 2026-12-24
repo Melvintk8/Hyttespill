@@ -46,3 +46,6 @@ secrets.json
 
 # Firebase-oppsett, lokalt
 /Assets/Resources/firebase.json*
+
+# Mellomlager for publisering av nettsiden
+.firebase/
