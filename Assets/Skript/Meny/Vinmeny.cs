@@ -309,10 +309,14 @@ public class Vinmeny : MonoBehaviour
     void VisMer()
     {
         bool prove = kjeller.ErProve;
-        Velg("Mer", prove ? "Du ser på oppdiktede prøveviner." : $"Logget inn som {kjeller.Innlogging.Navn} ({kjeller.Innlogging.Epost}).",
+        var valg = new List<(string, Action)>
+        {
             ("Siste hendelser", () => GaTil(() => new Vinhistorikk(this))),
             ("Lagre sikkerhetskopi", Sikkerhetskopier),
-            (prove ? "Logg inn på den ekte samlingen" : "Logg ut", kjeller.LoggUt));
+            (prove ? "Logg inn på den ekte samlingen" : "Logg ut", kjeller.LoggUt)
+        };
+        if (!Application.isMobilePlatform && !Application.isEditor) valg.Add(("Avslutt spillet", Application.Quit));
+        Velg("Mer", prove ? "Du ser på oppdiktede prøveviner." : $"Logget inn som {kjeller.Innlogging.Navn} ({kjeller.Innlogging.Epost}).", valg.ToArray());
     }
 
     void Sikkerhetskopier()

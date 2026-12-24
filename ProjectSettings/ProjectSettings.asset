@@ -183,8 +183,8 @@ PlayerSettings:
   androidMinAspectRatio: 1
   applicationIdentifier:
     Android: com.UnityTechnologies.URPBlank
-    Standalone: com.Unity-Technologies.URP-Blank
     iPhone: com.Unity-Technologies.URP-Blank
+    Standalone: no.hytta.hyttespill
   buildNumber:
     Standalone: 0
     VisionOS: 0

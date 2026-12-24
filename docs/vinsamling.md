@@ -46,6 +46,9 @@ Komponentene legges på og kobles av Hytte > Bygg loftstua på nytt.
 - En flaske i hånden står fortsatt på den gamle plassen i samlingen til den er satt inn eller tatt ut.
 - Kapselfarger: rød, hvit, rosa og gull for rødvin, hvitvin, rosé og musserende, ellers sort. Fargene viser typen, ikke hvordan den ekte flasken ser ut.
 
+## Som egen app
+Hytte > Lag spillet som Mac-app lager `Build/Hyttespill.app`, som kan flyttes til Programmer. Må lages på nytt når noe i spillet er endret. Virker på Mac-er med Apple-brikke. Build-mappen er utenfor git, og appen inneholder oppsettet fra `firebase.json`.
+
 ## Menyen
 Åpnes med M eller knappen øverst til høyre. Esc går ett steg tilbake. Spilleren står stille mens den er åpen.
 
