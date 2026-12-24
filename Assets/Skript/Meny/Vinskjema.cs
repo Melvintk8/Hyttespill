@@ -46,8 +46,8 @@ public class Vinskjema : Vinmeny.Side
 
         if (nyVin || !flereFlasker)
         {
-            RectTransform venstre = Ui.Kolonne(Ui.Mal(Ui.Ny("Bilde", kolonner), 340f), 14f);
-            bilde = new Ui.Flaskebilde(venstre, -1f, 440f);
+            RectTransform venstre = Ui.Kolonne(Ui.Mal(Ui.Ny("Bilde", kolonner), Beroring.Aktiv ? 240f : 340f), 14f);
+            bilde = new Ui.Flaskebilde(venstre, -1f, Beroring.Aktiv ? 250f : 440f);
             if (Bildefil.KanVelge) Ui.Knapp(venstre, "Velg bilde", VelgBilde);
             Ui.Knapp(venstre, "Fjern bilde", FjernBilde, Ui.Usynlig, -1f, 52f, Ui.Liten);
 

@@ -95,7 +95,7 @@ public class Vinkjeller : MonoBehaviour
     public async Task BrukProveAsync()
     {
         Bilder = new FilBildelager(Bildemappe("bilder_prove"));
-        Bruk(new Vinsamling(new FilVinlager(Path.Combine(Application.persistentDataPath, "vinsamling_prove.json")), () => Environment.UserName));
+        Bruk(new Vinsamling(new FilVinlager(Path.Combine(Application.persistentDataPath, "vinsamling_prove.json")), () => Nettleser.Aktiv ? "Prøve" : Environment.UserName));
         Sett(Modus.Prove);
         await HentAsync();
         if (Feil == "" && Samling.Viner.Count == 0) await LagProveviner();

@@ -22,9 +22,9 @@ public class Vindetaljer : Vinmeny.Side
         Rot = side.gameObject;
         Ui.Rad(side, 40f, 0, 0, TextAnchor.UpperLeft).GetComponent<HorizontalLayoutGroup>().childForceExpandHeight = true;
 
-        RectTransform venstre = Ui.Kolonne(Ui.Mal(Ui.Ny("Venstre", side), 440f), 14f);
+        RectTransform venstre = Ui.Kolonne(Ui.Mal(Ui.Ny("Venstre", side), Beroring.Aktiv ? 280f : 440f), 14f);
         Ui.Knapp(venstre, "Tilbake", meny.Tilbake);
-        bilde = new Ui.Flaskebilde(venstre, -1f, 480f);
+        bilde = new Ui.Flaskebilde(venstre, -1f, Beroring.Aktiv ? 200f : 480f);
         Ui.Mal(bilde.Ramme, -1f, -1f, -1f, 1f);
         Ui.Knapp(venstre, "Rediger", () => meny.Bytt(new Vinskjema(meny, meny.Samling.FinnVin(vinId)) { Forrige = Igjen }));
         Ui.Knapp(venstre, "Legg til flasker", () => meny.Bytt(new Vinskjema(meny, meny.Samling.FinnVin(vinId), true) { Forrige = Igjen }), Ui.Vinrod);

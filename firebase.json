@@ -1,0 +1,18 @@
+{
+  "hosting": {
+    "public": "Build/Nettside",
+    "ignore": ["**/.*"],
+    "headers": [
+      { "source": "**", "headers": [
+        { "key": "Cache-Control", "value": "no-cache" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ] },
+      { "source": "Build/**", "headers": [ { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" } ] },
+      { "source": "Build/*.gz", "headers": [ { "key": "Content-Encoding", "value": "gzip" } ] },
+      { "source": "Build/*.js.gz", "headers": [ { "key": "Content-Type", "value": "application/javascript" } ] },
+      { "source": "Build/*.wasm.gz", "headers": [ { "key": "Content-Type", "value": "application/wasm" } ] },
+      { "source": "Build/*.data.gz", "headers": [ { "key": "Content-Type", "value": "application/octet-stream" } ] }
+    ]
+  }
+}

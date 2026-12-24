@@ -49,6 +49,16 @@ Komponentene legges på og kobles av Hytte > Bygg loftstua på nytt.
 ## Som egen app
 Hytte > Lag spillet som Mac-app lager `Build/Hyttespill.app`, som kan flyttes til Programmer. Må lages på nytt når noe i spillet er endret. Virker på Mac-er med Apple-brikke. Build-mappen er utenfor git, og appen inneholder oppsettet fra `firebase.json`.
 
+## Som nettside
+Hytte > Lag spillet som nettside lager `Build/Nettside`. Den virker på PC, Mac og telefon med samme lenke, brukere og vinsamling. Rundt 36 MB lastes første gang.
+
+- **Telefon og nettbrett:** `Beroring.cs` lager styrespak og knapper, og menyen bygges for en liten skjerm. Spillet vises på tvers. Legg til `?mobil` i adressen for å prøve det på en PC.
+- **Bildevalg og nedlasting:** `Nettleser.cs` og `Plugins/WebGL/Nettleser.jslib`.
+- **Siden rundt spillet:** `WebGLTemplates/Hytte/index.html`.
+- **Hosting:** `firebase.json` i rotmappen er oppsettet for Firebase Hosting. Den må ikke forveksles med `Assets/Resources/firebase.json`, som er spillets egen kobling til databasen.
+- **Køer:** bruk `Ko.cs`, ikke `SemaphoreSlim`, `Task.Run` eller `Task.Delay`. De trenger bakgrunnstråder, som ikke finnes i nettleseren.
+- Ctrl bøyer ikke spilleren på nettsiden, for Ctrl + W lukker fanen. Bruk C.
+
 ## Menyen
 Åpnes med M eller knappen øverst til høyre. Esc går ett steg tilbake. Spilleren står stille mens den er åpen.
 

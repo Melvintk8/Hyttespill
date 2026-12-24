@@ -398,5 +398,21 @@ namespace Hytte.Kjeller.Tester
             Assert.AreEqual("Zvin", Navn(new Vinfilter { tekst = "italia NEBB" }));
             Assert.AreEqual("Åsvin", Navn(new Vinfilter { drue = "chardonnay" }));
         }
+
+        [Test]
+        public void KoenSlipperInnEnOmGangenIRekkefolge()
+        {
+            var ko = new Ko();
+            Assert.IsTrue(ko.VentAsync().IsCompleted);
+            Task b = ko.VentAsync(), c = ko.VentAsync();
+            Assert.IsFalse(b.IsCompleted);
+            ko.Slipp();
+            Assert.IsTrue(b.IsCompleted);
+            Assert.IsFalse(c.IsCompleted);
+            ko.Slipp();
+            Assert.IsTrue(c.IsCompleted);
+            ko.Slipp();
+            Assert.IsTrue(ko.VentAsync().IsCompleted);
+        }
     }
 }

@@ -60,9 +60,12 @@ public static class Bildefil
     static bool Mac => Application.platform == RuntimePlatform.OSXPlayer || Application.platform == RuntimePlatform.OSXEditor;
     static bool Windows => Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor;
 
-    /// <summary>iPhone trenger en egen bildevelger, som ikke er laget ennå.</summary>
-    public static bool KanVelge => Mac || Windows;
+    /// <summary>En egen app for iPhone ville trengt sin egen bildevelger. På nettsiden tar nettleseren seg av det.</summary>
+    public static bool KanVelge => Mac || Windows || Nettleser.Aktiv;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+    public static Task<byte[]> VelgAsync() => Nettleser.VelgBildeAsync(MaksBredde, MaksHoyde, FirestoreBildelager.MaksStorrelse);
+#else
     /// <summary>Null når brukeren avbryter. Kaster LagringsFeil når filen ikke kan brukes.</summary>
     public static async Task<byte[]> VelgAsync()
     {
@@ -97,6 +100,8 @@ public static class Bildefil
             if (midlertidig != null) File.Delete(midlertidig);
         }
     }
+
+#endif
 
     /// <summary>Null når innholdet ikke er et bilde.</summary>
     public static Texture2D Tekstur(byte[] fil)
@@ -195,6 +200,7 @@ public static class Bildefil
         return 1;
     }
 
+#if !UNITY_WEBGL || UNITY_EDITOR
     // --- Filvelgere ---------------------------------------------------------------------
 
     static string VelgMac() => Start("/usr/bin/osascript", "-e", "activate", "-e",
@@ -257,5 +263,6 @@ public static class Bildefil
         }
         finally { Marshal.FreeHGlobal(valg.fil); }
     }
+#endif
 #endif
 }

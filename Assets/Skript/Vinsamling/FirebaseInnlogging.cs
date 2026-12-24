@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -34,7 +33,7 @@ namespace Hytte.Kjeller
         readonly INett nett;
         readonly string apiNokkel, sti;
         readonly Func<DateTime> klokke;
-        readonly SemaphoreSlim ko = new SemaphoreSlim(1, 1);
+        readonly Ko ko = new Ko();
         Lagret bruker;
         string token = "";
         DateTime utloper;
@@ -90,7 +89,7 @@ namespace Hytte.Kjeller
         /// <summary>Et gyldig token til databasen. Fornyes når det er mindre enn fem minutter igjen.</summary>
         public async Task<string> TokenAsync()
         {
-            await ko.WaitAsync();
+            await ko.VentAsync();
             try
             {
                 if (bruker == null) throw new InnloggingsFeil("Du må logge inn.");
@@ -114,7 +113,7 @@ namespace Hytte.Kjeller
                 Skriv();
                 return token;
             }
-            finally { ko.Release(); }
+            finally { ko.Slipp(); }
         }
 
         async Task<JObject> KontoAsync(string handling, JObject innhold)

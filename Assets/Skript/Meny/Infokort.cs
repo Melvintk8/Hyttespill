@@ -22,7 +22,9 @@ public class Infokort
         kort.anchoredPosition = new Vector2(32f, -32f);
         kort.sizeDelta = new Vector2(Bredde, 0f);
         kort.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-        kort.SetSiblingIndex(0);            // menyen og innloggingen skal ligge over
+        // Menyen og innloggingen skal ligge over. Styrespaken og teksten på skjermen ligger under på en telefon.
+        Transform plate = Beroring.Aktiv ? skjerm.Find("Hintplate") : null;
+        kort.SetSiblingIndex(plate == null ? 0 : plate.GetSiblingIndex() + 1);
         Skjul();
     }
 
@@ -55,6 +57,11 @@ public class Infokort
         Linje("På hytta", antall == 1 ? "Dette er den siste flasken" : $"{antall} flasker");
         if (s != null) Ui.Skrift(kort, "Rådene gjelder vinstilen, ikke akkurat denne flasken.", 20, Ui.Dempet);
         kort.gameObject.SetActive(true);
+        if (!Beroring.Aktiv) return;
+        // På en liten skjerm krympes kortet så det alltid får plass
+        LayoutRebuilder.ForceRebuildLayoutImmediate(kort);
+        kort.localScale = Vector3.one * Mathf.Min(1f, (((RectTransform)kort.parent).rect.height - 32f) / kort.rect.height);
+        kort.anchoredPosition = new Vector2(16f, -16f);
     }
 
     void Linje(string navn, string verdi, Color? farge = null) => Vindetaljer.Opplysning(kort, navn, verdi, Merkebredde, Ui.Liten + 2, farge);

@@ -22,6 +22,12 @@ public class Forsteperson : MonoBehaviour
     [SerializeField] float museFolsomhet = 0.08f;
     [SerializeField] float stikkeFolsomhet = 120f;
 
+    // Settes av Beroring på telefon og nettbrett
+    public Vector2 BeroringGa { get; set; }
+    /// <summary>Grader å snu seg. Nullstilles når det er brukt.</summary>
+    public Vector2 BeroringSe { get; set; }
+    public bool BeroringBoy { get; set; }
+
     CharacterController kropp;
     InputAction ga, seMus, seStikke, lop, boy, frigjor;
     float vinkelOpp;
@@ -51,7 +57,7 @@ public class Forsteperson : MonoBehaviour
         lop.AddBinding("<Gamepad>/leftStickPress");
 
         boy = new InputAction("Boy", InputActionType.Button, "<Keyboard>/c");
-        boy.AddBinding("<Keyboard>/leftCtrl");
+        if (!Nettleser.Aktiv) boy.AddBinding("<Keyboard>/leftCtrl");       // Ctrl + W lukker fanen i en nettleser
         boy.AddBinding("<Gamepad>/buttonEast");
 
         frigjor = new InputAction("Frigjor", InputActionType.Button, "<Keyboard>/escape");
@@ -67,6 +73,7 @@ public class Forsteperson : MonoBehaviour
     {
         foreach (var a in new[] { ga, seMus, seStikke, lop, boy, frigjor }) a.Disable();
         LasMus(false);
+        BeroringGa = BeroringSe = Vector2.zero;
     }
 
     void OnDestroy()
@@ -80,7 +87,7 @@ public class Forsteperson : MonoBehaviour
 
         // Første klikk etter Esc låser musa igjen
         bool museklikk = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
-        if (museklikk && Cursor.lockState != CursorLockMode.Locked)
+        if (museklikk && !Beroring.Aktiv && Cursor.lockState != CursorLockMode.Locked)
         {
             LasMus(true);
             return;
@@ -96,6 +103,9 @@ public class Forsteperson : MonoBehaviour
         Vector2 d = seStikke.ReadValue<Vector2>() * (stikkeFolsomhet * Time.deltaTime);
         if (Cursor.lockState == CursorLockMode.Locked) d += seMus.ReadValue<Vector2>() * museFolsomhet;
 
+        d += BeroringSe;
+        BeroringSe = Vector2.zero;
+
         transform.Rotate(0f, d.x, 0f);
         vinkelOpp = Mathf.Clamp(vinkelOpp - d.y, -85f, 85f);
         kamera.localRotation = Quaternion.Euler(vinkelOpp, 0f, 0f);
@@ -103,7 +113,7 @@ public class Forsteperson : MonoBehaviour
 
     void Ga()
     {
-        Vector2 inn = Vector2.ClampMagnitude(ga.ReadValue<Vector2>(), 1f);
+        Vector2 inn = Vector2.ClampMagnitude(ga.ReadValue<Vector2>() + BeroringGa, 1f);
         Vector3 retning = transform.right * inn.x + transform.forward * inn.y;
 
         fallfart = kropp.isGrounded ? -1f : fallfart + tyngdekraft * Time.deltaTime;
@@ -114,7 +124,7 @@ public class Forsteperson : MonoBehaviour
     /// <summary>Bøyer spilleren ned mens knappen holdes. Under skråtaket reiser spilleren seg først når det er plass.</summary>
     void Boy()
     {
-        bool ned = boy.IsPressed() || (kropp.height < staHoyde - 0.01f && TaketErForLavt());
+        bool ned = boy.IsPressed() || BeroringBoy || (kropp.height < staHoyde - 0.01f && TaketErForLavt());
         float mal = ned ? boydHoyde : staHoyde;
         if (Mathf.Approximately(kropp.height, mal)) return;
 
@@ -133,6 +143,7 @@ public class Forsteperson : MonoBehaviour
 
     static void LasMus(bool las)
     {
+        if (Beroring.Aktiv) return;
         Cursor.lockState = las ? CursorLockMode.Locked : CursorLockMode.None;
         Cursor.visible = !las;
     }

@@ -22,7 +22,7 @@ public class Vinmeny : MonoBehaviour
     [SerializeField] Hand hand;
 
     InputAction apne, tilbake;
-    GameObject rot, apneknapp;
+    GameObject rot, apneknapp, meldingsplate;
     RectTransform innhold, overliggende;
     Text undertittel, melding;
     float meldingTil;
@@ -90,6 +90,7 @@ public class Vinmeny : MonoBehaviour
             return;
         }
         if (Time.unscaledTime >= meldingTil) melding.text = kjeller.Feil;
+        if (meldingsplate != null) meldingsplate.SetActive(melding.text != "");
         // Esc i et skrivefelt går bare ut av feltet
         if (tilbake.WasPressedThisFrame() && !jobber && !skriver) Tilbake();
     }
@@ -102,7 +103,9 @@ public class Vinmeny : MonoBehaviour
 
     void Bygg()
     {
-        Button knapp = Ui.Knapp(transform, "M   Vinsamling", Apne, new Color(0.10f, 0.06f, 0.05f, 0.85f), -1f, 60f, Ui.Liten);
+        bool liten = Beroring.Aktiv;
+        if (liten) gameObject.AddComponent<Beroring>().Koble(spiller, hand);
+        Button knapp = Ui.Knapp(transform, liten ? "Vinsamling" : "M   Vinsamling", Apne, new Color(0.10f, 0.06f, 0.05f, 0.85f), -1f, 60f, Ui.Liten);
         apneknapp = knapp.gameObject;
         var plass = (RectTransform)knapp.transform;
         plass.anchorMin = plass.anchorMax = plass.pivot = Vector2.one;
@@ -114,13 +117,15 @@ public class Vinmeny : MonoBehaviour
         Ui.Fyll(bak);
         rot = bak.gameObject;
         Image panel = Ui.Boks("Panel", bak.transform, Ui.Bakgrunn);
-        Ui.Kolonne(Ui.Fyll(panel, 60f, 44f, 60f, 44f), 28f, 44, 32);
+        if (liten) Ui.Kolonne(Ui.Fyll(panel), 12f, 20, 14);
+        else Ui.Kolonne(Ui.Fyll(panel, 60f, 44f, 60f, 44f), 28f, 44, 32);
 
-        RectTransform topp = Ui.Rad(Ui.Mal(Ui.Ny("Topp", panel.transform), -1f, 76f), 20f);
-        Ui.Skrift(topp, "Vinsamling", Ui.Tittel, Ui.Lys, TextAnchor.MiddleLeft, true).horizontalOverflow = HorizontalWrapMode.Overflow;
+        RectTransform topp = Ui.Rad(Ui.Mal(Ui.Ny("Topp", panel.transform), -1f, liten ? 64f : 76f), 20f);
+        Ui.Skrift(topp, "Vinsamling", liten ? Ui.Stor : Ui.Tittel, Ui.Lys, TextAnchor.MiddleLeft, true).horizontalOverflow = HorizontalWrapMode.Overflow;
         undertittel = Ui.Skrift(topp, "", Ui.Vanlig, Ui.Gull);
         undertittel.horizontalOverflow = HorizontalWrapMode.Overflow;
-        melding = Ui.Mal(Ui.Skrift(topp, "", Ui.Liten, Ui.Lys, TextAnchor.MiddleRight), -1f, 76f, 1f);
+        if (liten) Ui.Mal(Ui.Ny("Luft", topp), -1f, 10f, 1f);
+        else melding = Ui.Mal(Ui.Skrift(topp, "", Ui.Liten, Ui.Lys, TextAnchor.MiddleRight), -1f, 76f, 1f);
         Ui.Knapp(topp, "Mat og vin", () => GaTil(() => new Vinmat(this)));
         Ui.Knapp(topp, "Legg til vin", () => GaTil(() => new Vinskjema(this, null)), Ui.Vinrod);
         Ui.Knapp(topp, "Mer", VisMer);
@@ -128,6 +133,19 @@ public class Vinmeny : MonoBehaviour
         innhold = Ui.Mal(Ui.Ny("Innhold", panel.transform), -1f, -1f, 1f, 1f);
 
         overliggende = Ui.Fyll(Ui.Ny("Overliggende", bak.transform));
+        if (liten)
+        {
+            // Toppen har ikke plass til meldinger på en liten skjerm, så de vises nederst, over alt annet
+            Image plate = Ui.Boks("Melding", bak.transform, Ui.Vinrod);
+            plate.raycastTarget = false;
+            RectTransform p = Ui.Kolonne(plate, 0f, 32, 16);
+            p.anchorMin = p.anchorMax = p.pivot = new Vector2(0.5f, 0f);
+            p.anchoredPosition = new Vector2(0f, 20f);
+            p.sizeDelta = new Vector2(900f, 0f);
+            plate.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            melding = Ui.Skrift(p, "", Ui.Vanlig, Ui.Lys, TextAnchor.MiddleCenter);
+            meldingsplate = plate.gameObject;
+        }
         rot.SetActive(false);
     }
 
@@ -291,7 +309,7 @@ public class Vinmeny : MonoBehaviour
 
         Image kort = Ui.Boks("Kort", bak.transform, Ui.Flate);
         float hoyde = 170f + (forklaring == "" ? 0f : 90f) + valg.Length * 76f;
-        kort.rectTransform.sizeDelta = new Vector2(720f, Mathf.Min(hoyde, 860f));
+        kort.rectTransform.sizeDelta = new Vector2(720f, Mathf.Min(hoyde, ((RectTransform)transform).rect.height - (Beroring.Aktiv ? 30f : 220f)));
         Ui.Kolonne(kort, 20f, 40, 32);
         Ui.Mal(Ui.Skrift(kort.transform, tittel, Ui.Stor, Ui.Lys, TextAnchor.MiddleLeft, true), -1f, 48f);
         if (forklaring != "") Ui.Mal(Ui.Skrift(kort.transform, forklaring, Ui.Vanlig, Ui.Dempet, TextAnchor.UpperLeft), -1f, 70f);
@@ -315,7 +333,7 @@ public class Vinmeny : MonoBehaviour
             ("Lagre sikkerhetskopi", Sikkerhetskopier),
             (prove ? "Logg inn på den ekte samlingen" : "Logg ut", kjeller.LoggUt)
         };
-        if (!Application.isMobilePlatform && !Application.isEditor) valg.Add(("Avslutt spillet", Application.Quit));
+        if (!Application.isMobilePlatform && !Application.isEditor && !Nettleser.Aktiv) valg.Add(("Avslutt spillet", Application.Quit));
         Velg("Mer", prove ? "Du ser på oppdiktede prøveviner." : $"Logget inn som {kjeller.Innlogging.Navn} ({kjeller.Innlogging.Epost}).", valg.ToArray());
     }
 
@@ -323,6 +341,15 @@ public class Vinmeny : MonoBehaviour
     {
         try
         {
+            if (Nettleser.Aktiv)
+            {
+                string fil = (kjeller.ErProve ? "provesamling " : "vinsamling ") + DateTime.Now.ToString("yyyy-MM-dd HHmmss");
+                Velg("Lagre sikkerhetskopi", "Filen havner blant nedlastingene dine. Flaskebildene er ikke med.",
+                    ("Regneark", () => Nettleser.LastNed(fil + ".csv", "\uFEFF" + Samling.EksporterCsv().TrimStart('\uFEFF'), "text/csv")),
+                    ("Full kopi", () => Nettleser.LastNed(fil + ".json", Samling.EksporterJson(), "application/json")),
+                    ("Ferdig", null));
+                return;
+            }
             bool telefon = Application.isMobilePlatform;
             string dokumenter = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
             // På Mac gir Unity hjemmemappen i stedet for Dokumenter

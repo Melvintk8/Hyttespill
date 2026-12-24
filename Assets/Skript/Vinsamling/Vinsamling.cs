@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace Hytte.Kjeller
@@ -48,7 +47,7 @@ namespace Hytte.Kjeller
         readonly IVinlager lager;
         readonly Func<string> hvem;
         readonly Func<DateTime> klokke;
-        readonly SemaphoreSlim ko = new SemaphoreSlim(1, 1);
+        readonly Ko ko = new Ko();
         Samlingsdata data = new Samlingsdata();
 
         /// <summary>Kalles etter hver lagret endring, og når samlingen er hentet på nytt.</summary>
@@ -122,7 +121,7 @@ namespace Hytte.Kjeller
         /// <summary>Henter samlingen fra lageret. Kaller Endret når noe er nytt.</summary>
         public async Task<Resultat> HentAsync()
         {
-            await ko.WaitAsync();
+            await ko.VentAsync();
             bool nytt;
             try
             {
@@ -131,7 +130,7 @@ namespace Hytte.Kjeller
                 data = hentet;
             }
             catch (LagringsFeil e) { return Resultat.Feilet(e.Message); }
-            finally { ko.Release(); }
+            finally { ko.Slipp(); }
             if (nytt) Endret?.Invoke();
             return Resultat.Bra("");
         }
@@ -320,7 +319,7 @@ namespace Hytte.Kjeller
         async Task<Resultat> EndreAsync(Func<Endringssett, Resultat> bygg)
         {
             Resultat resultat;
-            await ko.WaitAsync();
+            await ko.VentAsync();
             try
             {
                 var e = new Endringssett();
@@ -344,7 +343,7 @@ namespace Hytte.Kjeller
             }
             finally
             {
-                ko.Release();
+                ko.Slipp();
             }
             Endret?.Invoke();
             return resultat;

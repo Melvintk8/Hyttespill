@@ -32,18 +32,24 @@ public class Vinoversikt : Vinmeny.Side
         Rot = side.gameObject;
         Ui.Rad(side, 32f, 0, 0, TextAnchor.UpperLeft).GetComponent<HorizontalLayoutGroup>().childForceExpandHeight = true;
 
-        Image filtre = Ui.Mal(Ui.Boks("Filtre", side, Ui.Flate), 400f);
-        Ui.Kolonne(filtre, 10f, 24, 20);
-        sok = Ui.Skrivefelt(filtre.transform, "Søk i samlingen");
+        Image filtre = Ui.Mal(Ui.Boks("Filtre", side, Ui.Flate), Beroring.Aktiv ? 330f : 400f);
+        Transform felt = filtre.transform;
+        if (Beroring.Aktiv)
+        {
+            felt = Ui.Rull(filtre.transform, 10f, out ScrollRect filterrull, 14);
+            Ui.Fyll(filterrull);
+        }
+        else Ui.Kolonne(filtre, 10f, 24, 20);
+        sok = Ui.Skrivefelt(felt, "Søk i samlingen");
         sok.onValueChanged.AddListener(t => { filter.tekst = t; Oppdater(); });
-        type = Valg(filtre.transform, "Type", VelgType);
-        land = Valg(filtre.transform, "Land", () => VelgBlant("Land", v => v.land, filter.land, s => filter.land = s));
-        region = Valg(filtre.transform, "Region", () => VelgBlant("Region", v => v.region, filter.region, s => filter.region = s));
-        drue = Valg(filtre.transform, "Drue", VelgDrue);
-        argang = Valg(filtre.transform, "Årgang", () => VelgBlant("Årgang", v => v.argang == 0 ? "" : v.argang.ToString(), Argang, s => filter.argang = s == "" ? 0 : int.Parse(s)));
-        sortering = Valg(filtre.transform, "Sorter etter", VelgSortering);
-        vis = Valg(filtre.transform, "Vis", () => { filter.barePaHytta = !filter.barePaHytta; Oppdater(); });
-        Ui.Knapp(filtre.transform, "Nullstill", Nullstill, Ui.Usynlig, -1f, 52f, Ui.Liten);
+        type = Valg(felt, "Type", VelgType);
+        land = Valg(felt, "Land", () => VelgBlant("Land", v => v.land, filter.land, s => filter.land = s));
+        region = Valg(felt, "Region", () => VelgBlant("Region", v => v.region, filter.region, s => filter.region = s));
+        drue = Valg(felt, "Drue", VelgDrue);
+        argang = Valg(felt, "Årgang", () => VelgBlant("Årgang", v => v.argang == 0 ? "" : v.argang.ToString(), Argang, s => filter.argang = s == "" ? 0 : int.Parse(s)));
+        sortering = Valg(felt, "Sorter etter", VelgSortering);
+        vis = Valg(felt, "Vis", () => { filter.barePaHytta = !filter.barePaHytta; Oppdater(); });
+        Ui.Knapp(felt, "Nullstill", Nullstill, Ui.Usynlig, -1f, 52f, Ui.Liten);
 
         RectTransform hoyre = Ui.Mal(Ui.Ny("Liste", side), -1f, -1f, 1f);
         liste = Ui.Rull(hoyre, 12f, out ScrollRect rull);

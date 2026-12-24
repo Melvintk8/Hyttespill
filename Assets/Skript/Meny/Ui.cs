@@ -13,11 +13,11 @@ public static class Ui
     public const int Liten = 22, Vanlig = 26, Stor = 34, Tittel = 48;
 
     static Font brod, overskrift;
-    static Sprite rund, flaske;
+    static Sprite rund, sirkel, flaske;
 
     static Font Brod => brod != null ? brod : brod = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-    // Georgia finnes på både Mac, Windows og iPhone
-    static Font Overskrift => overskrift != null ? overskrift : overskrift = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, Tittel);
+    // Georgia finnes på både Mac, Windows og iPhone, men en nettside får ikke bruke skriftene på maskinen
+    static Font Overskrift => overskrift != null ? overskrift : overskrift = Nettleser.Aktiv ? Brod : Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, Tittel);
 
     static Color Hex(int h) => new Color32((byte)(h >> 16), (byte)(h >> 8), (byte)h, 255);
 
@@ -275,6 +275,12 @@ public static class Ui
             float dx = Mathf.Max(r - x, x - (n - r), 0f), dy = Mathf.Max(r - y, y - (n - r), 0f);
             return Mathf.Clamp01(r - Mathf.Sqrt(dx * dx + dy * dy) + 0.5f);
         }, new Vector4(r + 1f, r + 1f, r + 1f, r + 1f));
+    }
+
+    public static Sprite Sirkel()
+    {
+        const int n = 256;
+        return sirkel != null ? sirkel : sirkel = Tegn(n, n, (x, y) => Mathf.Clamp01(n / 2f - Vector2.Distance(new Vector2(x, y), Vector2.one * (n / 2f))), Vector4.zero);
     }
 
     static Sprite Flaskeform()

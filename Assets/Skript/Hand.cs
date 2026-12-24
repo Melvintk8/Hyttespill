@@ -25,7 +25,13 @@ public class Hand : MonoBehaviour
     [Tooltip("Hvor langt fra midten av siktet en flaske kan være, i meter.")]
     [SerializeField] float slingring = 0.06f;
 
-    InputAction bruk, tilbake, taUt, bred, info, valg1, valg2;
+    /// <summary>Det spilleren kan gjøre. Rekkefølgen er den samme som i Taster.</summary>
+    public enum Handling { Bruk, Tilbake, TaUt, Bred, Info, Valg1, Valg2 }
+    static readonly string[] Taster = { "E", "Q", "F", "B", "I", "1", "2" };
+
+    InputAction[] knapper;
+    readonly HashSet<Handling> trykket = new HashSet<Handling>();
+    readonly List<(Handling, string)> valg = new List<(Handling, string)>();
     Vinskap[] skap;
     Flaske holdt;
     bool holdtErBred, velgerUttak, lagrer, varLast;
@@ -37,61 +43,91 @@ public class Hand : MonoBehaviour
 
     void Awake()
     {
-        bruk = Knapp("<Keyboard>/e", "<Mouse>/leftButton", "<Gamepad>/buttonSouth");
-        tilbake = Knapp("<Keyboard>/q", "<Mouse>/rightButton", "<Gamepad>/buttonNorth");
-        taUt = Knapp("<Keyboard>/f", "<Gamepad>/buttonWest");
-        bred = Knapp("<Keyboard>/b", "<Gamepad>/rightShoulder");
-        info = Knapp("<Keyboard>/i", "<Gamepad>/dpad/up");
-        valg1 = Knapp("<Keyboard>/1", "<Keyboard>/numpad1", "<Gamepad>/dpad/left");
-        valg2 = Knapp("<Keyboard>/2", "<Keyboard>/numpad2", "<Gamepad>/dpad/right");
+        knapper = new[]
+        {
+            Knapp("<Keyboard>/e", "<Mouse>/leftButton", "<Gamepad>/buttonSouth"),
+            Knapp("<Keyboard>/q", "<Mouse>/rightButton", "<Gamepad>/buttonNorth"),
+            Knapp("<Keyboard>/f", "<Gamepad>/buttonWest"),
+            Knapp("<Keyboard>/b", "<Gamepad>/rightShoulder"),
+            Knapp("<Keyboard>/i", "<Gamepad>/dpad/up"),
+            Knapp("<Keyboard>/1", "<Keyboard>/numpad1", "<Gamepad>/dpad/left"),
+            Knapp("<Keyboard>/2", "<Keyboard>/numpad2", "<Gamepad>/dpad/right")
+        };
         skap = FindObjectsByType<Vinskap>();
     }
 
     static InputAction Knapp(params string[] knapper)
     {
         var a = new InputAction(type: InputActionType.Button);
-        foreach (string k in knapper) a.AddBinding(k);
+        foreach (string k in knapper)
+            if (!Beroring.Aktiv || !k.StartsWith("<Mouse>")) a.AddBinding(k);       // en finger kan også telle som museklikk
         return a;
     }
 
-    InputAction[] Alle => new[] { bruk, tilbake, taUt, bred, info, valg1, valg2 };
+    /// <summary>Det som kan gjøres akkurat nå, det viktigste først. Beroring lager knapper av det.</summary>
+    public IReadOnlyList<(Handling, string)> Valg => valg;
+
+    /// <summary>For knappene på skjermen. Virker som om tasten ble trykket.</summary>
+    public void Trykk(Handling h) => trykket.Add(h);
+
+    bool Ned(Handling h) => trykket.Contains(h) || knapper[(int)h].WasPressedThisFrame();
+
+    void Tilby(Handling h, string tekst) => valg.Add((h, tekst));
 
     void OnEnable()
     {
-        foreach (InputAction a in Alle) a.Enable();
+        foreach (InputAction a in knapper) a.Enable();
         kjeller.Endret += SamlingEndret;
         if (kjeller.Samling != null) SamlingEndret();       // noe kan være endret i menyen
     }
 
     void OnDisable()
     {
-        foreach (InputAction a in Alle) a.Disable();
+        foreach (InputAction a in knapper) a.Disable();
         kjeller.Endret -= SamlingEndret;
+        trykket.Clear();
+        valg.Clear();
         if (hint != null) VisTekst("");
         if (hint != null) kort?.Skjul();
     }
 
     void OnDestroy()
     {
-        foreach (InputAction a in Alle) a.Dispose();
+        foreach (InputAction a in knapper) a.Dispose();
     }
 
     void Update()
     {
         // Klikket som låser musa igjen etter Esc, skal ikke gjøre noe mer
-        bool last = Cursor.lockState == CursorLockMode.Locked;
+        bool last = Beroring.Aktiv || Cursor.lockState == CursorLockMode.Locked;
         bool klar = last && varLast && !lagrer;
         varLast = last;
+        valg.Clear();
         if (!klar)
         {
+            trykket.Clear();
             VisForslag(null, null, "");
             VisTekst(Time.time < meldingTil ? melding : "");
             return;
         }
 
         string tekst = holdt == null ? TomHand() : velgerUttak ? VelgUttak() : FullHand();
+        trykket.Clear();
+        if (!Beroring.Aktiv) tekst = MedTaster(tekst);
         if (kjeller.Feil != "") tekst = tekst == "" ? kjeller.Feil : kjeller.Feil + "\n" + tekst;
         VisTekst(Time.time < meldingTil ? melding : tekst);
+    }
+
+    /// <summary>Teksten med tastene under: det viktigste på egen linje, og resten samlet på én.</summary>
+    string MedTaster(string tekst)
+    {
+        var linjer = new List<string>();
+        if (tekst != "") linjer.Add(tekst);
+        string Linje((Handling h, string t) v) => $"{Taster[(int)v.h]}  {v.t}";
+        linjer.AddRange(valg.Where(v => v.Item1 == Handling.Bruk).Select(Linje));
+        string resten = string.Join("    ", valg.Where(v => v.Item1 != Handling.Bruk).Select(Linje));
+        if (resten != "") linjer.Add(resten);
+        return string.Join("\n", linjer);
     }
 
     // --- Tom hånd -----------------------------------------------------------------------
@@ -107,12 +143,14 @@ public class Hand : MonoBehaviour
                 Flaske f = kjeller.Samling.FlaskePa(plass);
                 if (f != null)
                 {
-                    if (bruk.WasPressedThisFrame()) Lofte(f);
-                    return $"{Vinnavn(f)}\n{Plassregister.Finn(f.plass).Visningsnavn}\nE  Ta flasken";
+                    if (Ned(Handling.Bruk)) Lofte(f);
+                    Tilby(Handling.Bruk, "Ta flasken");
+                    return $"{Vinnavn(f)}\n{Plassregister.Finn(f.plass).Visningsnavn}";
                 }
             }
         }
-        return Dorhint(dor);
+        Dorhint(dor);
+        return "";
     }
 
     void Lofte(Flaske f)
@@ -143,37 +181,47 @@ public class Hand : MonoBehaviour
 
     string FullHand()
     {
-        if (tilbake.WasPressedThisFrame())
+        if (Ned(Handling.Tilbake))
         {
             string hjem = holdt.plass;
             Slipp();
             hender.KomFra(Punkt(hjem));
             return "";
         }
-        if (taUt.WasPressedThisFrame())
+        if (Ned(Handling.TaUt))
         {
             velgerUttak = true;
             return "";
         }
-        if (bred.WasPressedThisFrame()) holdtErBred = !holdtErBred;
-        if (info.WasPressedThisFrame()) VekslInfo();
+        if (Ned(Handling.Bred)) holdtErBred = !holdtErBred;
+        if (Ned(Handling.Info)) VekslInfo();
 
-        string felles = $"\nI  {(kort != null && kort.Synlig ? "Skjul info" : "Info og mat")}    Q  Sett tilbake    F  Ta ut av samlingen    B  {(holdtErBred ? "Vanlig flaske" : "Bred flaske, to plasser")}";
         Skapdor dor = DorISiktet(out bool pekerPaBladet);
         if (!pekerPaBladet && Sikt(ledige.Where(p => !holdtErBred || Nabo(p) != ""), out Vinskap s, out string plass))
         {
             string ekstra = holdtErBred ? Nabo(plass) : "";
             VisForslag(s, plass, ekstra);
-            if (bruk.WasPressedThisFrame())
+            if (Ned(Handling.Bruk))
             {
                 _ = SettInn(plass, ekstra);
                 return "";
             }
-            return $"{Plassregister.Finn(plass).Visningsnavn}\nE  Sett inn {Vinnavn(holdt)}{felles}";
+            Tilby(Handling.Bruk, Beroring.Aktiv ? "Sett inn her" : "Sett inn " + Vinnavn(holdt));
+            TilbyFlaskevalg();
+            return Plassregister.Finn(plass).Visningsnavn;
         }
         VisForslag(null, null, "");
-        string d = Dorhint(dor);
-        return (d == "" ? Vinnavn(holdt) : d) + felles;
+        bool vedDor = Dorhint(dor);
+        TilbyFlaskevalg();
+        return vedDor ? "" : Vinnavn(holdt);
+    }
+
+    void TilbyFlaskevalg()
+    {
+        Tilby(Handling.Info, kort != null && kort.Synlig ? "Skjul info" : "Info og mat");
+        Tilby(Handling.Tilbake, "Sett tilbake");
+        Tilby(Handling.TaUt, "Ta ut av samlingen");
+        Tilby(Handling.Bred, holdtErBred ? "Vanlig flaske" : "Bred flaske, to plasser");
     }
 
     void VekslInfo()
@@ -203,10 +251,16 @@ public class Hand : MonoBehaviour
     string VelgUttak()
     {
         VisForslag(null, null, "");
-        if (tilbake.WasPressedThisFrame()) velgerUttak = false;
-        else if (valg1.WasPressedThisFrame()) _ = Lagre(() => kjeller.Samling.TaUtAsync(holdt.id, true), $"{Vinnavn(holdt)} er registrert som drukket.");
-        else if (valg2.WasPressedThisFrame()) _ = Lagre(() => kjeller.Samling.TaUtAsync(holdt.id, false), $"{Vinnavn(holdt)} er fjernet fra samlingen.");
-        else return $"Ta {Vinnavn(holdt)} ut av samlingen?\n1  Drukket    2  Fjernet av annen grunn    Q  Avbryt";
+        if (Ned(Handling.Tilbake)) velgerUttak = false;
+        else if (Ned(Handling.Valg1)) _ = Lagre(() => kjeller.Samling.TaUtAsync(holdt.id, true), $"{Vinnavn(holdt)} er registrert som drukket.");
+        else if (Ned(Handling.Valg2)) _ = Lagre(() => kjeller.Samling.TaUtAsync(holdt.id, false), $"{Vinnavn(holdt)} er fjernet fra samlingen.");
+        else
+        {
+            Tilby(Handling.Valg1, "Drukket");
+            Tilby(Handling.Valg2, "Fjernet av annen grunn");
+            Tilby(Handling.Tilbake, "Avbryt");
+            return $"Ta {Vinnavn(holdt)} ut av samlingen?";
+        }
         return "";
     }
 
@@ -281,16 +335,18 @@ public class Hand : MonoBehaviour
         return dor;
     }
 
-    string Dorhint(Skapdor dor)
+    /// <summary>Åpner og lukker døra. Usann når spilleren ikke ser på en.</summary>
+    bool Dorhint(Skapdor dor)
     {
-        if (dor == null) return "";
-        if (bruk.WasPressedThisFrame())
+        if (dor == null) return false;
+        if (Ned(Handling.Bruk))
         {
             dor.Veksle();
             if (holdt == null && Physics.Raycast(kamera.position, kamera.forward, out RaycastHit treff, rekkevidde,
                                                  Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) hender.TaPa(treff.point);
         }
-        return dor.ErApen ? "E  Lukk vinskapet" : "E  Åpne vinskapet";
+        Tilby(Handling.Bruk, dor.ErApen ? "Lukk vinskapet" : "Åpne vinskapet");
+        return true;
     }
 
     void VisForslag(Vinskap s, string plass, string ekstra)
