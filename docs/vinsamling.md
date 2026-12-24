@@ -4,10 +4,10 @@ Valgt 2026-12-24: Firebase Firestore, én innlogging per person, alle kan endre.
 
 ## Rekkefølge
 1. **Kjerne med regler og tester, lagret lokalt (bygget 2026-12-24)**
-2. **Firestore og innlogging (bygget 2026-12-24, ikke prøvd med en ekte bruker ennå)**
+2. **Firestore og innlogging (bygget 2026-12-24, lagring bekreftet med en ekte bruker samme dag)**
 3. **Flasker i skapene som kan plukkes opp og flyttes (bygget 2026-12-24)**
 4. **Menyen med søk, detaljer og «Legg til vin» (bygget 2026-12-24)**
-5. Matmatching, med smaksprofil, serveringstemperatur og lagringspotensial i detaljvinduet
+5. **Matmatching, med smaksprofil, serveringstemperatur og lagringspotensial i detaljvinduet (bygget 2026-12-24)**
 
 ## Slik henger det sammen
 Koden ligger i `Assets/Skript/Vinsamling`, navnerom `Hytte.Kjeller`. Skriptene under «I spillet» bruker den.
@@ -24,6 +24,7 @@ Koden ligger i `Assets/Skript/Vinsamling`, navnerom `Hytte.Kjeller`. Skriptene u
 | `Nett.cs` | Nettforespørsler, og oppsettet fra `firebase.json` |
 | `FilVinlager.cs` | Lagring i en fil på maskinen. Brukes av prøvevinene |
 | `Sikkerhetskopi.cs` | JSON som kan leses inn igjen, og CSV til regneark |
+| `Vinkunnskap.cs` | Generell kunnskap om 15 vinstiler: smak, servering, lagring og mat |
 | `Sok.cs` | Søk, filter og sortering |
 
 ## I spillet
@@ -50,6 +51,7 @@ Komponentene legges på og kobles av Hytte > Bygg loftstua på nytt.
 |---|---|
 | `Vinoversikt.cs` | Listen, med søk, filtre og sortering |
 | `Vindetaljer.cs` | Én vin med flasker, uttatte flasker og historikk. Her ligger også siste hendelser |
+| `Vinmat.cs` | Velg en matrett, og få forslag blant vinene på hytta |
 | `Vinskjema.cs` | Ny vin, flere flasker og redigering |
 | `Plassvelger.cs` | Begge skapene sett forfra |
 | `Bilder.cs` | Velger og krymper bilder, og husker dem som er hentet |
@@ -57,6 +59,12 @@ Komponentene legges på og kobles av Hytte > Bygg loftstua på nytt.
 
 - Bilder krympes til høyst 900 × 1200 og lagres før vinen som viser til dem. Bilder kan velges på Mac og Windows, ikke på iPhone ennå. HEIC virker bare på Mac.
 - Sikkerhetskopien havner i `Dokumenter/Vinsamling`. Flaskebildene er ikke med.
+
+## Matmatching
+- Stilen finnes ut fra vintype og drue. Den første drua i listen teller mest. Mangler en kjent drue, brukes region og navn, ellers generelle råd for typen.
+- Uten vintype gis ingen råd. Matsiden sier fra om hvor mange viner det gjelder.
+- Alt i `Vinkunnskap.cs` er generelle råd, ikke opplysninger om en bestemt flaske. De lagres ikke i databasen. Nye druer og regioner legges til i listene der, med små bokstaver uten aksenter.
+- Kunnskapen ligger i kode og ikke i ScriptableObjects, så reglene kan testes uten en scene.
 
 ## Firebase
 - Prosjekt `hytteprosjekt-b735b`, Firestore i `eur3`, gratisplanen. Selvregistrering er slått av, så nye brukere legges til under Authentication > Users.

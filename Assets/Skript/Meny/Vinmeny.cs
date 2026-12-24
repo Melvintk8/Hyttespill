@@ -113,7 +113,8 @@ public class Vinmeny : MonoBehaviour
         undertittel = Ui.Skrift(topp, "", Ui.Vanlig, Ui.Gull);
         undertittel.horizontalOverflow = HorizontalWrapMode.Overflow;
         melding = Ui.Mal(Ui.Skrift(topp, "", Ui.Liten, Ui.Lys, TextAnchor.MiddleRight), -1f, 76f, 1f);
-        Ui.Knapp(topp, "Legg til vin", () => Bytt(new Vinskjema(this, null)), Ui.Vinrod);
+        Ui.Knapp(topp, "Mat og vin", () => GaTil(() => new Vinmat(this)));
+        Ui.Knapp(topp, "Legg til vin", () => GaTil(() => new Vinskjema(this, null)), Ui.Vinrod);
         Ui.Knapp(topp, "Mer", VisMer);
         Ui.Knapp(topp, "Lukk", Lukk);
         innhold = Ui.Mal(Ui.Ny("Innhold", panel.transform), -1f, -1f, 1f, 1f);
@@ -180,6 +181,13 @@ public class Vinmeny : MonoBehaviour
         na = side;
         na.Rot.SetActive(true);
         SamlingEndret();
+    }
+
+    /// <summary>For knappene i toppen: lar et skjema med endringer spørre først.</summary>
+    void GaTil(Func<Side> side)
+    {
+        if (under != null) Bytt(under);
+        if (na.KanLukkes()) Bytt(side());
     }
 
     /// <summary>Viser en side oppå denne. Tilbake kommer hit igjen, med alt som var skrevet inn.</summary>
@@ -287,7 +295,7 @@ public class Vinmeny : MonoBehaviour
     {
         bool prove = kjeller.ErProve;
         Velg("Mer", prove ? "Du ser på oppdiktede prøveviner." : $"Logget inn som {kjeller.Innlogging.Navn} ({kjeller.Innlogging.Epost}).",
-            ("Siste hendelser", () => Bytt(new Vinhistorikk(this))),
+            ("Siste hendelser", () => GaTil(() => new Vinhistorikk(this))),
             ("Lagre sikkerhetskopi", Sikkerhetskopier),
             (prove ? "Logg inn på den ekte samlingen" : "Logg ut", kjeller.LoggUt));
     }

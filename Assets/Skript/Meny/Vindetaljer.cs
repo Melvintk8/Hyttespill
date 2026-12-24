@@ -33,7 +33,7 @@ public class Vindetaljer : Vinmeny.Side
         Ui.Mal(rull, -1f, -1f, 1f);
     }
 
-    Vinmeny.Side Igjen() => new Vindetaljer(meny, vinId);
+    Vinmeny.Side Igjen() => new Vindetaljer(meny, vinId) { Forrige = Forrige };
 
     public override void Oppdater()
     {
@@ -58,6 +58,7 @@ public class Vindetaljer : Vinmeny.Side
         Opplysning(kort.transform, "På hytta", flasker.Count == 1 ? "1 flaske" : flasker.Count + " flasker");
         if (v.notater != "") Opplysning(kort.transform, "Notater", v.notater);
 
+        VisKunnskap(v);
         if (flasker.Count > 0) Overskrift("Flaskene");
         foreach (Flaske f in flasker.OrderBy(f => f.plass == "").ThenBy(f => f.plass, StringComparer.Ordinal))
         {
@@ -78,6 +79,29 @@ public class Vindetaljer : Vinmeny.Side
 
         Overskrift("Historikk");
         foreach (Hendelse h in historikk.Take(12)) Vinhistorikk.Linje(innhold, h, null);
+    }
+
+    /// <summary>Generell kunnskap om stilen, tydelig skilt fra det familien har registrert.</summary>
+    void VisKunnskap(Vin v)
+    {
+        Overskrift("Mat og servering");
+        Vinstil s = Vinkunnskap.Stil(v);
+        Image kort = Ui.Boks("Kunnskap", innhold, Ui.Flate);
+        Ui.Kolonne(kort, 10f, 28, 20);
+        if (s == null)
+        {
+            Ui.Skrift(kort.transform, "Velg vintype under Rediger for å få råd om mat og servering.", Ui.Vanlig, Ui.Dempet);
+            return;
+        }
+        Opplysning(kort.transform, "Stil", s.navn);
+        Opplysning(kort.transform, "Smaksprofil", s.smak);
+        Opplysning(kort.transform, "Serveres", s.temperatur);
+        Opplysning(kort.transform, "Passer til", string.Join(", ", s.mat.OrderByDescending(m => m.poeng).Select((m, i) => i == 0 ? Vinkunnskap.Navn(m.rett) : Vinkunnskap.Navn(m.rett).ToLowerInvariant())));
+        Opplysning(kort.transform, "Til hverdags", s.hverdag);
+        Opplysning(kort.transform, "Spesiell middag", s.spesielt);
+        Opplysning(kort.transform, "Tips", s.servering);
+        Opplysning(kort.transform, "Lagring", Vinkunnskap.Lagring(v, s, DateTime.Now.Year));
+        Ui.Skrift(kort.transform, "Dette er generelle råd for vinstilen, ikke opplysninger om akkurat denne flasken.", Ui.Liten, Ui.Dempet);
     }
 
     void Overskrift(string tekst) => Ui.Mal(Ui.Skrift(innhold, tekst, Ui.Stor, Ui.Lys, TextAnchor.LowerLeft, true), -1f, 64f);

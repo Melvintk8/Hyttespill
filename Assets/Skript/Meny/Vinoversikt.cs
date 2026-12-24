@@ -167,7 +167,7 @@ public class Vinoversikt : Vinmeny.Side
     }
 
     /// <summary>Hyllene flaskene står på, for eksempel «Svart skap: hylle 1 og 4».</summary>
-    static string Plasser(List<Flaske> flasker)
+    public static string Plasser(List<Flaske> flasker)
     {
         if (flasker.Count == 0) return "Ingen på hytta";
         var linjer = flasker.Select(f => Plassregister.Finn(f.plass)).Where(p => p != null).GroupBy(p => p.Skap)
