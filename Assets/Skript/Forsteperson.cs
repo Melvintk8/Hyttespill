@@ -1,9 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 /// <summary>
-/// Gå rundt i hytta i førsteperson og bruk ting med E eller venstre museknapp.
+/// Gå rundt i hytta i førsteperson. Det spilleren gjør med hendene, ligger i Hand.
 /// Ligger på Spiller sammen med CharacterController. Kameraet er et barn av Spiller.
 /// </summary>
 [RequireComponent(typeof(CharacterController))]
@@ -11,28 +10,29 @@ public class Forsteperson : MonoBehaviour
 {
     [Header("Koblinger")]
     [SerializeField] Transform kamera;
-    [SerializeField] Text hint;
 
     [Header("Bevegelse")]
     [SerializeField] float fart = 1.6f;
     [SerializeField] float lopefart = 2.8f;
     [SerializeField] float tyngdekraft = -12f;
+    [Tooltip("Høyden på spilleren når C eller Ctrl holdes inne.")]
+    [SerializeField] float boydHoyde = 0.95f;
 
     [Header("Kamera")]
     [SerializeField] float museFolsomhet = 0.08f;
     [SerializeField] float stikkeFolsomhet = 120f;
 
-    [Header("Bruk ting")]
-    [SerializeField] float rekkevidde = 1.8f;
-
     CharacterController kropp;
-    InputAction ga, seMus, seStikke, lop, bruk, frigjor;
+    InputAction ga, seMus, seStikke, lop, boy, frigjor;
     float vinkelOpp;
     float fallfart;
+    float staHoyde, oyeHoyde;
 
     void Awake()
     {
         kropp = GetComponent<CharacterController>();
+        staHoyde = kropp.height;
+        oyeHoyde = kamera.localPosition.y;
         gameObject.layer = LayerMask.NameToLayer("Ignore Raycast");     // ellers treffer siktet egen kropp
 
         ga = new InputAction("Ga", InputActionType.Value);
@@ -50,35 +50,35 @@ public class Forsteperson : MonoBehaviour
         lop = new InputAction("Lop", InputActionType.Button, "<Keyboard>/leftShift");
         lop.AddBinding("<Gamepad>/leftStickPress");
 
-        bruk = new InputAction("Bruk", InputActionType.Button, "<Keyboard>/e");
-        bruk.AddBinding("<Mouse>/leftButton");
-        bruk.AddBinding("<Gamepad>/buttonSouth");
+        boy = new InputAction("Boy", InputActionType.Button, "<Keyboard>/c");
+        boy.AddBinding("<Keyboard>/leftCtrl");
+        boy.AddBinding("<Gamepad>/buttonEast");
 
         frigjor = new InputAction("Frigjor", InputActionType.Button, "<Keyboard>/escape");
     }
 
     void OnEnable()
     {
-        foreach (var a in new[] { ga, seMus, seStikke, lop, bruk, frigjor }) a.Enable();
+        foreach (var a in new[] { ga, seMus, seStikke, lop, boy, frigjor }) a.Enable();
         LasMus(true);
     }
 
     void OnDisable()
     {
-        foreach (var a in new[] { ga, seMus, seStikke, lop, bruk, frigjor }) a.Disable();
+        foreach (var a in new[] { ga, seMus, seStikke, lop, boy, frigjor }) a.Disable();
         LasMus(false);
     }
 
     void OnDestroy()
     {
-        foreach (var a in new[] { ga, seMus, seStikke, lop, bruk, frigjor }) a.Dispose();
+        foreach (var a in new[] { ga, seMus, seStikke, lop, boy, frigjor }) a.Dispose();
     }
 
     void Update()
     {
         if (frigjor.WasPressedThisFrame()) LasMus(false);
 
-        // Første klikk etter Esc låser musa igjen, uten å åpne noe
+        // Første klikk etter Esc låser musa igjen
         bool museklikk = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
         if (museklikk && Cursor.lockState != CursorLockMode.Locked)
         {
@@ -87,8 +87,8 @@ public class Forsteperson : MonoBehaviour
         }
 
         Se();
+        Boy();
         Ga();
-        Bruk();
     }
 
     void Se()
@@ -111,17 +111,24 @@ public class Forsteperson : MonoBehaviour
         kropp.Move(steg * Time.deltaTime);
     }
 
-    void Bruk()
+    /// <summary>Bøyer spilleren ned mens knappen holdes. Under skråtaket reiser spilleren seg først når det er plass.</summary>
+    void Boy()
     {
-        Skapdor dor = null;
-        if (Physics.Raycast(kamera.position, kamera.forward, out RaycastHit treff, rekkevidde,
-                            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-        {
-            dor = treff.collider.GetComponentInParent<Skapdor>();
-        }
+        bool ned = boy.IsPressed() || (kropp.height < staHoyde - 0.01f && TaketErForLavt());
+        float mal = ned ? boydHoyde : staHoyde;
+        if (Mathf.Approximately(kropp.height, mal)) return;
 
-        if (hint != null) hint.text = dor == null ? "" : dor.ErApen ? "E  Lukk vinskapet" : "E  Åpne vinskapet";
-        if (dor != null && bruk.WasPressedThisFrame()) dor.Veksle();
+        kropp.height = Mathf.MoveTowards(kropp.height, mal, 3f * Time.deltaTime);
+        kropp.center = Vector3.up * (kropp.height / 2f + kropp.skinWidth);
+        kamera.localPosition = Vector3.up * (kropp.height - staHoyde + oyeHoyde);
+    }
+
+    bool TaketErForLavt()
+    {
+        float r = kropp.radius;
+        Vector3 fra = transform.position + Vector3.up * (kropp.height - r);
+        return Physics.SphereCast(fra, r * 0.95f, Vector3.up, out _, staHoyde - kropp.height + kropp.skinWidth,
+                                  Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
     }
 
     static void LasMus(bool las)

@@ -87,24 +87,47 @@ public static class ByggLoftstue
                 m.SetColor("_EmissionColor", farge.linear * Mathf.Min(d.lys, 4f));
                 m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeDirectEmission;
             }
-            if (d.alfa < 1f)
-            {
-                m.SetFloat("_Surface", 1f);
-                m.SetFloat("_Blend", 0f);
-                m.SetFloat("_SrcBlend", (float)BlendMode.One);
-                m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-                m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
-                m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
-                m.SetFloat("_ZWrite", 0f);
-                m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-                m.EnableKeyword("_ALPHAPREMULTIPLY_ON");
-                m.SetOverrideTag("RenderType", "Transparent");
-                m.SetShaderPassEnabled("ShadowCaster", false);
-                m.renderQueue = (int)RenderQueue.Transparent;
-            }
+            if (d.alfa < 1f) GjorGjennomsiktig(m);
             EditorUtility.SetDirty(m);
         }
+
+        Material rosa = Eget("M_Kapsel_rosa", lit);
+        rosa.SetColor("_BaseColor", new Color(0.85f, 0.50f, 0.52f));
+        rosa.SetFloat("_Smoothness", 0.65f);
+        Material forslag = Eget("M_Flaske_forslag", lit);
+        forslag.SetColor("_BaseColor", new Color(1f, 0.82f, 0.45f, 0.45f));
+        forslag.SetFloat("_Smoothness", 0.2f);
+        GjorGjennomsiktig(forslag);
         AssetDatabase.SaveAssets();
+    }
+
+    static Material Eget(string navn, Shader shader)
+    {
+        string sti = $"{Materialer}/{navn}.mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(sti);
+        if (m == null)
+        {
+            m = new Material(shader);
+            AssetDatabase.CreateAsset(m, sti);
+        }
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    static void GjorGjennomsiktig(Material m)
+    {
+        m.SetFloat("_Surface", 1f);
+        m.SetFloat("_Blend", 0f);
+        m.SetFloat("_SrcBlend", (float)BlendMode.One);
+        m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+        m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+        m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+        m.SetFloat("_ZWrite", 0f);
+        m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        m.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+        m.SetOverrideTag("RenderType", "Transparent");
+        m.SetShaderPassEnabled("ShadowCaster", false);
+        m.renderQueue = (int)RenderQueue.Transparent;
     }
 
     static Texture2D Tekstur(string fil) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{Teksturer}/{fil}");
@@ -139,13 +162,25 @@ public static class ByggLoftstue
     static void LagPrefabs()
     {
         Mappe(Prefabs);
-        LagSkap("Vinskap_samsung", "Samsung_dor", "Samsung_kropp", "Samsung_dorblad", -90f);
-        LagSkap("Vinskap_svart", "Svart_dor", "Svart_kropp", "Svart_dorblad", -150f);
-
         var flaske = (GameObject)PrefabUtility.InstantiatePrefab(Modell("Flaske_bordeaux"));
+        flaske.transform.rotation = Quaternion.identity;
+        var flate = flaske.GetComponentInChildren<MeshRenderer>();
+        var vis = new SerializedObject(flaske.AddComponent<Flaskevisning>());
+        vis.FindProperty("flate").objectReferenceValue = flate;
+        vis.FindProperty("kapselNr").intValue = Array.FindIndex(flate.sharedMaterials, m => m.name.StartsWith("M_Kapsel"));
+        foreach (string farge in new[] { "rod", "hvit", "rosa", "gull", "sort" }) vis.FindProperty(farge).objectReferenceValue = Materiale("M_Kapsel_" + farge);
+        vis.FindProperty("forslag").objectReferenceValue = Materiale("M_Flaske_forslag");
+        vis.ApplyModifiedPropertiesWithoutUndo();
         PrefabUtility.SaveAsPrefabAsset(flaske, $"{Prefabs}/Flaske_bordeaux.prefab");
         Object.DestroyImmediate(flaske);
+
+        LagSkap("Vinskap_samsung", "Samsung_dor", "Samsung_kropp", "Samsung_dorblad", -90f);
+        LagSkap("Vinskap_svart", "Svart_dor", "Svart_kropp", "Svart_dorblad", -150f);
     }
+
+    static Material Materiale(string navn) => AssetDatabase.LoadAssetAtPath<Material>($"{Materialer}/{navn}.mat");
+
+    static Flaskevisning Flaskeprefab() => AssetDatabase.LoadAssetAtPath<Flaskevisning>($"{Prefabs}/Flaske_bordeaux.prefab");
 
     static void LagSkap(string navn, string hengsel, string kropp, string dorblad, float vinkel)
     {
@@ -156,6 +191,10 @@ public static class ByggLoftstue
         so.FindProperty("hengsel").objectReferenceValue = h;
         so.FindProperty("apenVinkel").floatValue = vinkel;
         so.ApplyModifiedPropertiesWithoutUndo();
+
+        var visning = new SerializedObject(go.AddComponent<Vinskap>());
+        visning.FindProperty("flaskePrefab").objectReferenceValue = Flaskeprefab();
+        visning.ApplyModifiedPropertiesWithoutUndo();
 
         GameObject k = Finn(go.transform, kropp).gameObject;
         k.AddComponent<MeshCollider>();
@@ -181,16 +220,20 @@ public static class ByggLoftstue
             Statisk(r.gameObject);
         }
 
+        var kjeller = new GameObject("Vinkjeller").AddComponent<Vinkjeller>();
         foreach (string navn in new[] { "Vinskap_samsung", "Vinskap_svart" })
         {
             Transform anker = Finn(rom.transform, "Anker_" + navn);
             var skap = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{Prefabs}/{navn}.prefab"));
             skap.transform.SetPositionAndRotation(anker.position, anker.rotation);
+            var vs = new SerializedObject(skap.GetComponent<Vinskap>());
+            vs.FindProperty("kjeller").objectReferenceValue = kjeller;
+            vs.ApplyModifiedPropertiesWithoutUndo();
         }
 
         LagSperre();
         LagLys(rom.transform);
-        LagSpiller(Finn(rom.transform, "Anker_spiller").position);
+        LagSpiller(Finn(rom.transform, "Anker_spiller").position, kjeller);
 
         Mappe("Assets/Scenes");
         EditorSceneManager.SaveScene(scene, Scene);
@@ -296,7 +339,7 @@ public static class ByggLoftstue
         Lightmapping.lightingSettings = ls;
     }
 
-    static void LagSpiller(Vector3 start)
+    static void LagSpiller(Vector3 start, Vinkjeller kjeller)
     {
         var spiller = new GameObject("Spiller") { tag = "Player" };
         spiller.transform.position = start + Vector3.up * 0.02f;
@@ -333,22 +376,38 @@ public static class ByggLoftstue
         prikk.color = new Color(1f, 1f, 1f, 0.6f);
         prikk.raycastTarget = false;
         var hint = new GameObject("Hint").AddComponent<Text>();
-        hint.transform.SetParent(lerret.transform, false);
-        hint.rectTransform.sizeDelta = new Vector2(700f, 50f);
-        hint.rectTransform.anchoredPosition = new Vector2(0f, -60f);
+        var plate = new GameObject("Hintplate").AddComponent<Image>();
+        plate.transform.SetParent(lerret.transform, false);
+        plate.rectTransform.anchorMin = plate.rectTransform.anchorMax = plate.rectTransform.pivot = new Vector2(0.5f, 0f);
+        plate.rectTransform.anchoredPosition = new Vector2(0f, 60f);
+        plate.color = new Color(0.10f, 0.06f, 0.05f, 0.92f);
+        plate.raycastTarget = false;
+        var luft = plate.gameObject.AddComponent<HorizontalLayoutGroup>();
+        luft.padding = new RectOffset(32, 32, 18, 18);
+        luft.childControlWidth = luft.childControlHeight = true;
+        var tilpass = plate.gameObject.AddComponent<ContentSizeFitter>();
+        tilpass.horizontalFit = tilpass.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        hint.transform.SetParent(plate.transform, false);
         hint.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         hint.fontSize = 28;
+        hint.horizontalOverflow = HorizontalWrapMode.Overflow;
+        hint.verticalOverflow = VerticalWrapMode.Overflow;
         hint.alignment = TextAnchor.MiddleCenter;
         hint.color = new Color(1f, 0.96f, 0.88f);
         hint.raycastTarget = false;
         hint.text = "";
-        hint.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.8f);
 
         var fp = spiller.AddComponent<Forsteperson>();
         var so = new SerializedObject(fp);
         so.FindProperty("kamera").objectReferenceValue = kamGo.transform;
-        so.FindProperty("hint").objectReferenceValue = hint;
         so.ApplyModifiedPropertiesWithoutUndo();
+
+        var hand = new SerializedObject(spiller.AddComponent<Hand>());
+        hand.FindProperty("kamera").objectReferenceValue = kamGo.transform;
+        hand.FindProperty("hint").objectReferenceValue = hint;
+        hand.FindProperty("kjeller").objectReferenceValue = kjeller;
+        hand.FindProperty("flaskePrefab").objectReferenceValue = Flaskeprefab();
+        hand.ApplyModifiedPropertiesWithoutUndo();
     }
 
     [MenuItem("Hytte/Bak lyset i loftstua")]

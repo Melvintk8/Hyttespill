@@ -15,6 +15,7 @@ public class Skapdor : MonoBehaviour
     float andel;
 
     public bool ErApen { get; private set; }
+    public bool HeltApen => ErApen && Mathf.Approximately(andel, 1f);
 
     void Awake()
     {

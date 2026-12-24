@@ -22,11 +22,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f8d94cb6a4a5c4e9eacb3be4d4ce9fd4, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.7071067
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f8d94cb6a4a5c4e9eacb3be4d4ce9fd4, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.7071068
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: f8d94cb6a4a5c4e9eacb3be4d4ce9fd4, type: 3}
       propertyPath: m_LocalRotation.y
@@ -55,5 +55,38 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f8d94cb6a4a5c4e9eacb3be4d4ce9fd4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4242828247444591790}
   m_SourcePrefab: {fileID: 100100000, guid: f8d94cb6a4a5c4e9eacb3be4d4ce9fd4, type: 3}
+--- !u!23 &5238865050790294153 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: f8d94cb6a4a5c4e9eacb3be4d4ce9fd4, type: 3}
+  m_PrefabInstance: {fileID: 6878586112897641997}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &6031670590891348828 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: f8d94cb6a4a5c4e9eacb3be4d4ce9fd4, type: 3}
+  m_PrefabInstance: {fileID: 6878586112897641997}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4242828247444591790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6031670590891348828}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26433d0f7835f4c29a7c48b3766ab612, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Flaskevisning
+  flate: {fileID: 5238865050790294153}
+  kapselNr: 2
+  rod: {fileID: 2100000, guid: 85bc811f5994e4b05bb75a0842f7488d, type: 2}
+  hvit: {fileID: 2100000, guid: 51a88df60599b4200a0b6bb5e8be9efb, type: 2}
+  rosa: {fileID: 2100000, guid: b9a21f0b145e44bcb8e7abe3cbd5fe41, type: 2}
+  gull: {fileID: 2100000, guid: be7cf4fef20c84e6b999b2c8131a0bfa, type: 2}
+  sort: {fileID: 2100000, guid: e00b2d78666604a25b0999f328d14011, type: 2}
+  forslag: {fileID: 2100000, guid: 6a5c4a786c0af48bcb59273406f8cc4f, type: 2}

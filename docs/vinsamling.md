@@ -5,12 +5,12 @@ Valgt 2026-12-24: Firebase Firestore, én innlogging per person, alle kan endre.
 ## Rekkefølge
 1. **Kjerne med regler og tester, lagret lokalt (bygget 2026-12-24)**
 2. Firestore og innlogging (Melvin oppretter Firebase-prosjektet)
-3. Flasker i skapene som kan plukkes opp og flyttes
+3. **Flasker i skapene som kan plukkes opp og flyttes (bygget 2026-12-24)**
 4. Menyen med søk, detaljer og «Legg til vin»
 5. Matmatching
 
 ## Slik henger det sammen
-Koden ligger i `Assets/Skript/Vinsamling`, navnerom `Hytte.Kjeller`. Ingenting skal legges på GameObjects ennå.
+Koden ligger i `Assets/Skript/Vinsamling`, navnerom `Hytte.Kjeller`. Skriptene under «I spillet» bruker den.
 
 | Fil | Ansvar |
 |---|---|
@@ -21,6 +21,20 @@ Koden ligger i `Assets/Skript/Vinsamling`, navnerom `Hytte.Kjeller`. Ingenting s
 | `FilVinlager.cs` | Foreløpig lagring i `vinsamling.json` i spillets datamappe, med forrige utgave som `.bak` |
 | `Sikkerhetskopi.cs` | JSON som kan leses inn igjen, og CSV til regneark |
 | `Sok.cs` | Søk, filter og sortering |
+
+## I spillet
+Komponentene legges på og kobles av Hytte > Bygg loftstua på nytt.
+
+| Skript i `Assets/Skript` | Ligger på | Ansvar |
+|---|---|---|
+| `Vinkjeller.cs` | Vinkjeller | Holder samlingen som alt i scenen deler |
+| `Vinskap.cs` | Begge vinskapene | Viser flaskene på plassene sine, og finner plassen det siktes på |
+| `Hand.cs` | Spiller | Åpner skap, tar, flytter og tar ut flasker |
+| `Flaskevisning.cs` | Flaskeprefaben | Kapselfarge etter vintype, og bredere form for brede flasker |
+
+- **Prøvesamling** på Vinkjeller er slått på til menyen er ferdig. Da brukes oppdiktede prøveviner i `vinsamling_prove.json`. Slås den av, brukes den ekte samlingen, som er tom.
+- En flaske i hånden står fortsatt på den gamle plassen i samlingen til den er satt inn eller tatt ut.
+- Kapselfarger: rød, hvit, rosa og gull for rødvin, hvitvin, rosé og musserende, ellers sort. Fargene viser typen, ikke hvordan den ekte flasken ser ut.
 
 ## Regler
 - Antall er alltid antall flasker som er på hytta. Det lagres ikke som eget tall.

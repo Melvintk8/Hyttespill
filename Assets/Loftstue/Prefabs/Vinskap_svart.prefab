@@ -63,6 +63,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0f1232bb41cb742fab28f6d5e2d32ae5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7772832766074099449}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0f1232bb41cb742fab28f6d5e2d32ae5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8959239539112591453}
     - targetCorrespondingSourceObject: {fileID: -1399691275069590622, guid: 0f1232bb41cb742fab28f6d5e2d32ae5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1686132161995566673}
@@ -122,6 +125,20 @@ MonoBehaviour:
   hengsel: {fileID: 1144430055111931117}
   apenVinkel: -150
   sekunder: 0.9
+--- !u!114 &8959239539112591453
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3502700976124593805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a852ad7c764e4cae9e8abcb34b002ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Vinskap
+  kjeller: {fileID: 0}
+  flaskePrefab: {fileID: 4242828247444591790, guid: 45658791c51cc4046aafa055af9bdf69, type: 3}
 --- !u!1 &5822646449751214206 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: -1399691275069590622, guid: 0f1232bb41cb742fab28f6d5e2d32ae5, type: 3}

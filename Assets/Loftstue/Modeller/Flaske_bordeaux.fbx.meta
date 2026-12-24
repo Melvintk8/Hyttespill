@@ -462,6 +462,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Flaske_forslag
+    second: {fileID: 2100000, guid: 6a5c4a786c0af48bcb59273406f8cc4f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Flaske_glass
     second: {fileID: 2100000, guid: 734b33638d0414bb6a716a85f5d21364, type: 2}
   - first:
@@ -519,6 +524,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Kapsel_rod
     second: {fileID: 2100000, guid: 85bc811f5994e4b05bb75a0842f7488d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Kapsel_rosa
+    second: {fileID: 2100000, guid: b9a21f0b145e44bcb8e7abe3cbd5fe41, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
