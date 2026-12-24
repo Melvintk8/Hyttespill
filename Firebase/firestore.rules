@@ -1,0 +1,46 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Selvregistrering er slått av i Firebase, så bare brukere Melvin har lagt til kan logge inn.
+    function familie() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+
+    // Hver lagring øker rev i samling/tilstand med én. Alt som lagres samtidig, får det samme tallet.
+    function hoererTilEndringen() {
+      let sti = /databases/$(database)/documents/samling/tilstand;
+      return request.resource.data.rev == getAfter(sti).data.rev
+        && (!exists(sti) || get(sti).data.rev < getAfter(sti).data.rev);
+    }
+
+    match /samling/tilstand {
+      allow get: if familie();
+      allow create: if familie()
+        && request.resource.data.keys().hasOnly(['rev', 'format'])
+        && request.resource.data.rev == 1 && request.resource.data.format == 1;
+      allow update: if familie()
+        && request.resource.data.keys().hasOnly(['rev', 'format'])
+        && request.resource.data.rev == resource.data.rev + 1 && request.resource.data.format == 1;
+    }
+
+    match /viner/{id} {
+      allow read: if familie();
+      allow create: if familie() && request.resource.data.versjon == 1 && hoererTilEndringen();
+      allow update: if familie() && request.resource.data.versjon == resource.data.versjon + 1 && hoererTilEndringen();
+    }
+
+    match /flasker/{id} {
+      allow read: if familie();
+      allow create: if familie() && request.resource.data.versjon == 1 && hoererTilEndringen();
+      allow update: if familie() && request.resource.data.versjon == resource.data.versjon + 1 && hoererTilEndringen();
+    }
+
+    // Historikken kan bare vokse. lagretAv viser hvilken bruker som faktisk lagret hendelsen.
+    match /hendelser/{id} {
+      allow read: if familie();
+      allow create: if familie() && request.resource.data.lagretAv == request.auth.uid && hoererTilEndringen();
+    }
+  }
+}

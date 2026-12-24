@@ -11,17 +11,22 @@ namespace Hytte.Kjeller
     /// </summary>
     public interface IVinlager
     {
+        /// <summary>Gir samme objekt som sist når ingenting er endret. Objektet skal ikke endres av den som får det.</summary>
         Task<Samlingsdata> HentAsync();
 
         /// <summary>
         /// Lagrer alt eller ingenting. Kaster KonfliktFeil når noe er endret av andre eller en plass er
         /// opptatt, og LagringsFeil når endringen ikke kunne lagres.
+        /// Gir samlingen slik den er etter lagringen.
         /// </summary>
-        Task SkrivAsync(Endringssett endringer);
+        Task<Samlingsdata> SkrivAsync(Endringssett endringer);
     }
 
     public class LagringsFeil : Exception
     {
+        /// <summary>Sann når forbindelsen forsvant underveis, så endringen kan være lagret likevel.</summary>
+        public bool Usikker { get; set; }
+
         public LagringsFeil(string melding, Exception indre = null) : base(melding, indre) { }
     }
 

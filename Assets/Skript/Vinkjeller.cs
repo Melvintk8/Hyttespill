@@ -7,21 +7,31 @@ using UnityEngine;
 
 /// <summary>
 /// Holder den ene vinsamlingen som skapene og menyen deler. Det skal være nøyaktig én i scenen.
+/// Samlingen ligger i Firestore og krever innlogging. Prøvesamlingen ligger i en fil på maskinen.
 /// </summary>
 public class Vinkjeller : MonoBehaviour
 {
-    [Tooltip("På: bruker oppdiktede prøveviner i en egen fil. Av: bruker den ekte samlingen.")]
-    [SerializeField] bool proveSamling = true;
+    public enum Modus { Starter, MaLoggeInn, Delt, Prove }
 
-    string iHanden = "";
+    [Tooltip("På: hopper over innloggingen og bruker oppdiktede prøveviner. Av: spør etter innlogging.")]
+    [SerializeField] bool proveSamling;
+    [Tooltip("Hvor ofte spillet ser etter endringer fra andre, i sekunder. Hver sjekk bruker én lesing av gratiskvoten.")]
+    [SerializeField] float sjekkHvert = 10f;
 
+    string iHanden = "", prosjektId = "";
+    float nesteSjekk;
+    bool sjekker;
+
+    /// <summary>Tom samling til noen har logget inn eller valgt prøveviner.</summary>
     public Vinsamling Samling { get; private set; }
-    public bool ErProve => proveSamling;
+    public FirebaseInnlogging Innlogging { get; private set; }
+    public Modus Na { get; private set; } = Modus.Starter;
     /// <summary>Tom når samlingen er hentet uten problemer.</summary>
     public string Feil { get; private set; } = "";
 
     /// <summary>Kalles når samlingen er endret, og når en flaske løftes eller slippes.</summary>
     public event Action Endret;
+    public event Action ModusEndret;
 
     /// <summary>Flasken spilleren holder. Den står fortsatt på plassen sin i samlingen til den er satt ned et nytt sted.</summary>
     public string FlaskeIHanden
@@ -37,11 +47,11 @@ public class Vinkjeller : MonoBehaviour
 
     void Awake()
     {
-        string sti = proveSamling
-            ? Path.Combine(Application.persistentDataPath, "vinsamling_prove.json")
-            : FilVinlager.Standardsti;
-        Samling = new Vinsamling(new FilVinlager(sti), () => Environment.UserName);
-        Samling.Endret += Varsle;
+        Bruk(new Vinsamling(new IngenLager(), () => ""));
+        FirebaseOppsett oppsett = FirebaseOppsett.Les();
+        if (oppsett == null) return;
+        Innlogging = new FirebaseInnlogging(new UnityNett(), oppsett.apiNokkel, Path.Combine(Application.persistentDataPath, "innlogging.json"));
+        prosjektId = oppsett.prosjektId;
     }
 
     void OnDestroy()
@@ -51,13 +61,78 @@ public class Vinkjeller : MonoBehaviour
 
     async void Start()
     {
-        Resultat r = await Samling.HentAsync();
+        if (proveSamling) await BrukProveAsync();
+        else if (Innlogging != null && Innlogging.ErInnlogget && Innlogging.Navn != "") await BrukDeltAsync();
+        else Sett(Modus.MaLoggeInn);
+    }
+
+    void Update()
+    {
+        if (Na == Modus.Delt && !sjekker && Time.unscaledTime >= nesteSjekk) SeEtterNytt();
+    }
+
+    async void SeEtterNytt()
+    {
+        sjekker = true;
+        await HentAsync();
+        nesteSjekk = Time.unscaledTime + sjekkHvert;
+        sjekker = false;
+    }
+
+    /// <summary>Bytter til den delte samlingen. Krever at noen er logget inn.</summary>
+    public async Task BrukDeltAsync()
+    {
+        nesteSjekk = Time.unscaledTime + sjekkHvert;
+        Bruk(new Vinsamling(new FirestoreVinlager(new UnityNett(), prosjektId, Innlogging.TokenAsync, () => Innlogging.BrukerId), () => Innlogging.Navn));
+        Sett(Modus.Delt);
+        await HentAsync();
+    }
+
+    public async Task BrukProveAsync()
+    {
+        Bruk(new Vinsamling(new FilVinlager(Path.Combine(Application.persistentDataPath, "vinsamling_prove.json")), () => Environment.UserName));
+        Sett(Modus.Prove);
+        await HentAsync();
+        if (Feil == "" && Samling.Viner.Count == 0) await LagProveviner();
+    }
+
+    async Task HentAsync()
+    {
+        Vinsamling hentes = Samling;
+        Resultat r = await hentes.HentAsync();
+        if (this == null || hentes != Samling) return;
+        if (r.Feil != "" && r.Feil != Feil) Debug.LogWarning(r.Feil, this);
         Feil = r.Feil;
-        if (r.Ok && proveSamling && Samling.Viner.Count == 0) await LagProveviner();
-        if (Feil != "") Debug.LogError(Feil, this);
+        // Innloggingen kan være trukket tilbake mens spillet er i gang
+        if (Na == Modus.Delt && !Innlogging.ErInnlogget)
+        {
+            Bruk(new Vinsamling(new IngenLager(), () => ""));
+            Sett(Modus.MaLoggeInn);
+        }
+    }
+
+    void Bruk(Vinsamling ny)
+    {
+        if (Samling != null) Samling.Endret -= Varsle;
+        Samling = ny;
+        Samling.Endret += Varsle;
+        Feil = "";
+        Varsle();
+    }
+
+    void Sett(Modus m)
+    {
+        Na = m;
+        ModusEndret?.Invoke();
     }
 
     void Varsle() => Endret?.Invoke();
+
+    class IngenLager : IVinlager
+    {
+        public Task<Samlingsdata> HentAsync() => Task.FromResult(new Samlingsdata());
+        public Task<Samlingsdata> SkrivAsync(Endringssett e) => Task.FromException<Samlingsdata>(new LagringsFeil("Ingen er logget inn."));
+    }
 
     async Task LagProveviner()
     {

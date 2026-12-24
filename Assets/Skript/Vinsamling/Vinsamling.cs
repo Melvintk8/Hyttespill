@@ -110,14 +110,20 @@ namespace Hytte.Kjeller
 
         // --- Endre ----------------------------------------------------------------------
 
-        /// <summary>Henter samlingen fra lageret. Kaller Endret når den er hentet.</summary>
+        /// <summary>Henter samlingen fra lageret. Kaller Endret når noe er nytt.</summary>
         public async Task<Resultat> HentAsync()
         {
             await ko.WaitAsync();
-            try { data = await lager.HentAsync(); }
+            bool nytt;
+            try
+            {
+                Samlingsdata hentet = await lager.HentAsync();
+                nytt = !ReferenceEquals(hentet, data);
+                data = hentet;
+            }
             catch (LagringsFeil e) { return Resultat.Feilet(e.Message); }
             finally { ko.Release(); }
-            Endret?.Invoke();
+            if (nytt) Endret?.Invoke();
             return Resultat.Bra("");
         }
 
@@ -265,9 +271,8 @@ namespace Hytte.Kjeller
                 if (!resultat.Ok) return resultat;
                 try
                 {
-                    Samlingsdata ny = Samlingsregler.Bruk(data, e);
-                    await lager.SkrivAsync(e);
-                    data = ny;
+                    Samlingsregler.Bruk(data, e);       // stopper feil før noe sendes
+                    data = await lager.SkrivAsync(e);
                 }
                 catch (KonfliktFeil konflikt)
                 {
@@ -278,7 +283,7 @@ namespace Hytte.Kjeller
             }
             catch (LagringsFeil feil)
             {
-                return Resultat.Feilet(feil.Message + " Endringen er ikke lagret.");
+                return Resultat.Feilet(feil.Usikker ? feil.Message : feil.Message + " Endringen er ikke lagret.");
             }
             finally
             {

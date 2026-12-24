@@ -27,14 +27,15 @@ namespace Hytte.Kjeller
             catch (LagringsFeil e) { return Task.FromException<Samlingsdata>(e); }
         }
 
-        public Task SkrivAsync(Endringssett endringer)
+        public Task<Samlingsdata> SkrivAsync(Endringssett endringer)
         {
             try
             {
-                Skriv(Samlingsregler.Bruk(Les(), endringer));
-                return Task.CompletedTask;
+                Samlingsdata ny = Samlingsregler.Bruk(Les(), endringer);
+                Skriv(ny);
+                return Task.FromResult(ny);
             }
-            catch (Exception e) when (e is LagringsFeil || e is KonfliktFeil) { return Task.FromException(e); }
+            catch (Exception e) when (e is LagringsFeil || e is KonfliktFeil) { return Task.FromException<Samlingsdata>(e); }
         }
 
         Samlingsdata Les()

@@ -408,6 +408,8 @@ public static class ByggLoftstue
         hand.FindProperty("kjeller").objectReferenceValue = kjeller;
         hand.FindProperty("flaskePrefab").objectReferenceValue = Flaskeprefab();
         hand.ApplyModifiedPropertiesWithoutUndo();
+
+        ByggInnlogging.Bygg();
     }
 
     [MenuItem("Hytte/Bak lyset i loftstua")]

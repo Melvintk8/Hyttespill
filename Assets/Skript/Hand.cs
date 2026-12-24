@@ -67,6 +67,7 @@ public class Hand : MonoBehaviour
     {
         foreach (InputAction a in Alle) a.Disable();
         kjeller.Endret -= SamlingEndret;
+        if (hint != null) VisTekst("");
     }
 
     void OnDestroy()

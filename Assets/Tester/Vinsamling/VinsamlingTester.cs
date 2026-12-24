@@ -266,7 +266,7 @@ namespace Hytte.Kjeller.Tester
         class LagerUtenNett : IVinlager
         {
             public Task<Samlingsdata> HentAsync() => Task.FromResult(new Samlingsdata());
-            public Task SkrivAsync(Endringssett e) => Task.FromException(new LagringsFeil("Ingen kontakt med databasen."));
+            public Task<Samlingsdata> SkrivAsync(Endringssett e) => Task.FromException<Samlingsdata>(new LagringsFeil("Ingen kontakt med databasen."));
         }
 
         [Test]

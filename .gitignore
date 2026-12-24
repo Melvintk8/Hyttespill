@@ -45,4 +45,4 @@ secrets.json
 .idea/
 
 # Firebase-oppsett, lokalt
-/firebase.json
+/Assets/Resources/firebase.json*
