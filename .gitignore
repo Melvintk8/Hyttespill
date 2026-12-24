@@ -43,3 +43,6 @@ secrets.json
 .claude/settings.local.json
 .vscode/
 .idea/
+
+# Firebase-oppsett, lokalt
+/firebase.json
