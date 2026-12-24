@@ -24,6 +24,7 @@ namespace Hytte.Kjeller
         public string region = "";
         public List<string> druer = new List<string>();
         public Vintype type;
+        /// <summary>Id til bildet i IBildelager. Tom uten bilde.</summary>
         public string bilde = "";
         public string notater = "";
     }

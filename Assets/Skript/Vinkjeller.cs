@@ -25,7 +25,10 @@ public class Vinkjeller : MonoBehaviour
     /// <summary>Tom samling til noen har logget inn eller valgt prøveviner.</summary>
     public Vinsamling Samling { get; private set; }
     public FirebaseInnlogging Innlogging { get; private set; }
+    /// <summary>Flaskebildene som hører til samlingen. Null til samlingen er klar.</summary>
+    public IBildelager Bilder { get; private set; }
     public Modus Na { get; private set; } = Modus.Starter;
+    public bool ErProve => Na == Modus.Prove;
     /// <summary>Tom når samlingen er hentet uten problemer.</summary>
     public string Feil { get; private set; } = "";
 
@@ -83,6 +86,7 @@ public class Vinkjeller : MonoBehaviour
     public async Task BrukDeltAsync()
     {
         nesteSjekk = Time.unscaledTime + sjekkHvert;
+        Bilder = new FirestoreBildelager(new UnityNett(), prosjektId, Innlogging.TokenAsync, () => Innlogging.BrukerId, Bildemappe("bilder"));
         Bruk(new Vinsamling(new FirestoreVinlager(new UnityNett(), prosjektId, Innlogging.TokenAsync, () => Innlogging.BrukerId), () => Innlogging.Navn));
         Sett(Modus.Delt);
         await HentAsync();
@@ -90,6 +94,7 @@ public class Vinkjeller : MonoBehaviour
 
     public async Task BrukProveAsync()
     {
+        Bilder = new FilBildelager(Bildemappe("bilder_prove"));
         Bruk(new Vinsamling(new FilVinlager(Path.Combine(Application.persistentDataPath, "vinsamling_prove.json")), () => Environment.UserName));
         Sett(Modus.Prove);
         await HentAsync();
@@ -118,6 +123,17 @@ public class Vinkjeller : MonoBehaviour
         Samling.Endret += Varsle;
         Feil = "";
         Varsle();
+    }
+
+    static string Bildemappe(string navn) => Path.Combine(Application.persistentDataPath, navn);
+
+    /// <summary>Logger ut på denne maskinen, eller går ut av prøvesamlingen.</summary>
+    public void LoggUt()
+    {
+        FlaskeIHanden = "";
+        if (Na == Modus.Delt) Innlogging.LoggUt();
+        Bruk(new Vinsamling(new IngenLager(), () => ""));
+        Sett(Modus.MaLoggeInn);
     }
 
     void Sett(Modus m)

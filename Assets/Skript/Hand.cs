@@ -61,6 +61,7 @@ public class Hand : MonoBehaviour
     {
         foreach (InputAction a in Alle) a.Enable();
         kjeller.Endret += SamlingEndret;
+        if (kjeller.Samling != null) SamlingEndret();       // noe kan være endret i menyen
     }
 
     void OnDisable()

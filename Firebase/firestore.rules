@@ -37,6 +37,15 @@ service cloud.firestore {
       allow update: if familie() && request.resource.data.versjon == resource.data.versjon + 1 && hoererTilEndringen();
     }
 
+    // Flaskebilder. Et nytt bilde får ny id, så de som finnes, endres aldri.
+    match /bilder/{id} {
+      allow get: if familie();
+      allow create: if familie()
+        && request.resource.data.keys().hasOnly(['data', 'lagretAv'])
+        && request.resource.data.lagretAv == request.auth.uid
+        && request.resource.data.data is bytes && request.resource.data.data.size() < 700000;
+    }
+
     // Historikken kan bare vokse. lagretAv viser hvilken bruker som faktisk lagret hendelsen.
     match /hendelser/{id} {
       allow read: if familie();

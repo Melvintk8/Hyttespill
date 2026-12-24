@@ -5,13 +5,13 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
-/// <summary>Bygger innloggingsvinduet og kobler det til Vinkjeller og Spiller. Lyset påvirkes ikke.</summary>
+/// <summary>Bygger innloggingsvinduet, legger på vinmenyen og kobler dem til Vinkjeller og Spiller. Lyset påvirkes ikke.</summary>
 public static class ByggInnlogging
 {
     static readonly Color Vinrod = new Color(0.42f, 0.09f, 0.13f), Mork = new Color(0.10f, 0.06f, 0.05f),
         Felt = new Color(0.20f, 0.13f, 0.11f), Lys = new Color(1f, 0.96f, 0.88f), Dempet = new Color(0.80f, 0.72f, 0.62f);
 
-    [MenuItem("Hytte/Legg innloggingen i scenen")]
+    [MenuItem("Hytte/Legg innlogging og vinmeny i scenen")]
     public static void IScenen()
     {
         Bygg();
@@ -67,6 +67,13 @@ public static class ByggInnlogging
         Koble("prove", prove);
         Koble("lagreNavn", lagreNavn);
         Koble("melding", melding);
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        if (!lerret.TryGetComponent(out Vinmeny meny)) meny = lerret.AddComponent<Vinmeny>();
+        so = new SerializedObject(meny);
+        Koble("kjeller", Object.FindAnyObjectByType<Vinkjeller>());
+        Koble("spiller", spiller.GetComponent<Forsteperson>());
+        Koble("hand", spiller.GetComponent<Hand>());
         so.ApplyModifiedPropertiesWithoutUndo();
 
         lerret.transform.Find("Hintplate").gameObject.SetActive(false);

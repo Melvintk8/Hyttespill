@@ -74,6 +74,10 @@ namespace Hytte.Kjeller
         public List<Flaske> FlaskerAv(string vinId) =>
             data.flasker.Where(f => f.vinId == vinId && f.status == Flaskestatus.PaHytta).Select(Samlingsregler.Kopi).ToList();
 
+        /// <summary>Flaskene av en vin som er drukket eller fjernet.</summary>
+        public List<Flaske> UttatteAv(string vinId) =>
+            data.flasker.Where(f => f.vinId == vinId && f.status != Flaskestatus.PaHytta).Select(Samlingsregler.Kopi).ToList();
+
         public int AntallPaHytta(string vinId) => data.flasker.Count(f => f.vinId == vinId && f.status == Flaskestatus.PaHytta);
 
         public List<Flaske> UtenPlass =>
