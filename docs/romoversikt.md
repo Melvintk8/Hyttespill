@@ -154,7 +154,7 @@ Hvert steg vises fram og godkjennes før neste.
 3. **Samsung-skapet (godkjent 2026-12-24):** dør og flaskeplasser som egne deler, 25 hylleplasser + 8 i bunnrommet.
 4. **Det svarte skapet (godkjent 2026-12-24):** dør, 7 hyller og 96 flaskeplasser som egne deler.
 5. **Møbler og pynt (bygget 2026-12-24, under løpende godkjenning):** hyller, skrivebord, stol, spill, lysestaker, plante.
-6. **Import til Unity:** skala, materialer, lys og kollisjon, så man kan gå rundt i rommet.
+6. **Import til Unity (bygget 2026-12-24, under løpende godkjenning):** skala, materialer, lys og kollisjon, så man kan gå rundt i rommet.
 
 Grovmodellen: `Blender/loftstue_grovmodell.blend`, bygget av `Blender/scripts/build_loftstue_grovmodell.py`.
 Å kjøre skriptet på nytt overskriver .blend-filen. Kontrollbilder ligger i `docs/bilder/`.
@@ -191,3 +191,11 @@ Steg 5: Møbler og pynt bygges av `Blender/scripts/build_mobler.py`, som kalles 
 - Lysestakene står på skrivebordet som på IMG_4826. På de nyere bildene er de flyttet.
 - Ikke med: tekstilet med røde border (på IMG_4824, men ikke på de nyere bildene), poser, gaver, tørkestativ, papirer og ledninger.
 - Avvik: bilde 4825 og 4826 tyder på at skrivebordet og rekkverket kan stå 15–20 cm lenger fra dørveggen enn i modellen. Et mål fra dørveggen til rekkverket ville avgjort det.
+
+Steg 6: Loftstua i Unity, scenen `Assets/Scenes/Loftstue.unity`.
+- Rekkefølge når noe endres i Blender: `build_loftstue_rom.py`, så `eksporter_unity.py`, så menyen Hytte > Bygg loftstua på nytt, så Hytte > Bak lyset i loftstua. Scenen overskrives, så endringer gjort for hånd i den går tapt.
+- `Assets/Skript/Forsteperson.cs` ligger på Spiller, `Assets/Skript/Skapdor.cs` på hvert vinskap. Byggeskriptet kobler feltene i Inspector.
+- Prefabs: `Vinskap_samsung`, `Vinskap_svart` og `Flaske_bordeaux` i `Assets/Loftstue/Prefabs`. En flaske plasseres riktig som barn av et `Plass_`-objekt med lokal posisjon og rotasjon lik null.
+- Skapene står tomme til vinsamlingen er på plass. Alle 129 plasser er prøvd med flaske i Unity.
+- Lys: tre takspotter (Mixed, 5600 K, styrke 5) med beregnet indirekte lys. Styrke og farge er justert på øyemål mot bildene.
+- `Sperre_trapp_midlertidig` er en usynlig vegg foran trappeåpningen. Den fjernes når trappa bygges. Romdørene kan ikke åpnes, siden rommene bak ikke finnes.

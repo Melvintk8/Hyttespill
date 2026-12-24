@@ -1,0 +1,1978 @@
+{
+ "materialer": [
+  {
+   "navn": "M_Blad",
+   "farge": [
+    0.1529,
+    0.2784,
+    0.1725
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.45,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Boksstoff",
+   "farge": [
+    0.6549,
+    0.6275,
+    0.6118
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.8,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Dorvrider_stal",
+   "farge": [
+    0.4667,
+    0.4431,
+    0.4235
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.35,
+   "metall": 1.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_14151c",
+   "farge": [
+    0.0784,
+    0.0824,
+    0.1098
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_17171c",
+   "farge": [
+    0.0902,
+    0.0902,
+    0.1098
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_1a1a1c",
+   "farge": [
+    0.102,
+    0.102,
+    0.1098
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_1d1d20",
+   "farge": [
+    0.1137,
+    0.1137,
+    0.1255
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_1f1a1c",
+   "farge": [
+    0.1216,
+    0.102,
+    0.1098
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_1f1d20",
+   "farge": [
+    0.1216,
+    0.1137,
+    0.1255
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_1f4f9c",
+   "farge": [
+    0.1216,
+    0.3098,
+    0.6118
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_20261f",
+   "farge": [
+    0.1255,
+    0.149,
+    0.1216
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_231f22",
+   "farge": [
+    0.1373,
+    0.1216,
+    0.1333
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_23272e",
+   "farge": [
+    0.1373,
+    0.1529,
+    0.1804
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_232c66",
+   "farge": [
+    0.1373,
+    0.1725,
+    0.4
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_235fa8",
+   "farge": [
+    0.1373,
+    0.3725,
+    0.6588
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_245043",
+   "farge": [
+    0.1412,
+    0.3137,
+    0.2627
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_26304a",
+   "farge": [
+    0.149,
+    0.1882,
+    0.2902
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_27292b",
+   "farge": [
+    0.1529,
+    0.1608,
+    0.1686
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_2a262a",
+   "farge": [
+    0.1647,
+    0.149,
+    0.1647
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_2a2c70",
+   "farge": [
+    0.1647,
+    0.1725,
+    0.4392
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_2a5ca6",
+   "farge": [
+    0.1647,
+    0.3608,
+    0.651
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_2b2733",
+   "farge": [
+    0.1686,
+    0.1529,
+    0.2
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_2b2e40",
+   "farge": [
+    0.1686,
+    0.1804,
+    0.251
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_2e3b38",
+   "farge": [
+    0.1804,
+    0.2314,
+    0.2196
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_2f2b2c",
+   "farge": [
+    0.1843,
+    0.1686,
+    0.1725
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_37558f",
+   "farge": [
+    0.2157,
+    0.3333,
+    0.5608
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_3a2a16",
+   "farge": [
+    0.2275,
+    0.1647,
+    0.0863
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_3a2a2a",
+   "farge": [
+    0.2275,
+    0.1647,
+    0.1647
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_3c474f",
+   "farge": [
+    0.2353,
+    0.2784,
+    0.3098
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_3e6a78",
+   "farge": [
+    0.2431,
+    0.4157,
+    0.4706
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_3f7c99",
+   "farge": [
+    0.2471,
+    0.4863,
+    0.6
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_43305e",
+   "farge": [
+    0.2627,
+    0.1882,
+    0.3686
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_4a2c78",
+   "farge": [
+    0.2902,
+    0.1725,
+    0.4706
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_4a3438",
+   "farge": [
+    0.2902,
+    0.2039,
+    0.2196
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_56683a",
+   "farge": [
+    0.3373,
+    0.4078,
+    0.2275
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_5f8494",
+   "farge": [
+    0.3725,
+    0.5176,
+    0.5804
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_6e1b26",
+   "farge": [
+    0.4314,
+    0.1059,
+    0.149
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_6e6878",
+   "farge": [
+    0.4314,
+    0.4078,
+    0.4706
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_6fb9c4",
+   "farge": [
+    0.4353,
+    0.7255,
+    0.7686
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_7a2c3c",
+   "farge": [
+    0.4784,
+    0.1725,
+    0.2353
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_7db692",
+   "farge": [
+    0.4902,
+    0.7137,
+    0.5725
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_7db7dd",
+   "farge": [
+    0.4902,
+    0.7176,
+    0.8667
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_8a7358",
+   "farge": [
+    0.5412,
+    0.451,
+    0.3451
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_8a7c70",
+   "farge": [
+    0.5412,
+    0.4863,
+    0.4392
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_8c8358",
+   "farge": [
+    0.549,
+    0.5137,
+    0.3451
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_8e2440",
+   "farge": [
+    0.5569,
+    0.1412,
+    0.251
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_8e2738",
+   "farge": [
+    0.5569,
+    0.1529,
+    0.2196
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_8e6d80",
+   "farge": [
+    0.5569,
+    0.4275,
+    0.502
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_8e8784",
+   "farge": [
+    0.5569,
+    0.5294,
+    0.5176
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_8f9a9c",
+   "farge": [
+    0.5608,
+    0.6039,
+    0.6118
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_8fae7c",
+   "farge": [
+    0.5608,
+    0.6824,
+    0.4863
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_8fc0a8",
+   "farge": [
+    0.5608,
+    0.7529,
+    0.6588
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_a3246a",
+   "farge": [
+    0.6392,
+    0.1412,
+    0.4157
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_a81c34",
+   "farge": [
+    0.6588,
+    0.1098,
+    0.2039
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_a81e3c",
+   "farge": [
+    0.6588,
+    0.1176,
+    0.2353
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_a9b4b8",
+   "farge": [
+    0.6627,
+    0.7059,
+    0.7216
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_b01e33",
+   "farge": [
+    0.6902,
+    0.1176,
+    0.2
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_b0243a",
+   "farge": [
+    0.6902,
+    0.1412,
+    0.2275
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_b02a4e",
+   "farge": [
+    0.6902,
+    0.1647,
+    0.3059
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_b0673a",
+   "farge": [
+    0.6902,
+    0.4039,
+    0.2275
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_b23a50",
+   "farge": [
+    0.698,
+    0.2275,
+    0.3137
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_b4714c",
+   "farge": [
+    0.7059,
+    0.4431,
+    0.298
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_be2c35",
+   "farge": [
+    0.7451,
+    0.1725,
+    0.2078
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_c2b49c",
+   "farge": [
+    0.7608,
+    0.7059,
+    0.6118
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_c9574f",
+   "farge": [
+    0.7882,
+    0.3412,
+    0.3098
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_cfc8c2",
+   "farge": [
+    0.8118,
+    0.7843,
+    0.7608
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_d0633a",
+   "farge": [
+    0.8157,
+    0.3882,
+    0.2275
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_d8ce8c",
+   "farge": [
+    0.8471,
+    0.8078,
+    0.549
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_d9a528",
+   "farge": [
+    0.851,
+    0.6471,
+    0.1569
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_d9b7a4",
+   "farge": [
+    0.851,
+    0.7176,
+    0.6431
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_d9d5d0",
+   "farge": [
+    0.851,
+    0.8353,
+    0.8157
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_dad9d6",
+   "farge": [
+    0.8549,
+    0.851,
+    0.8392
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_e0b62a",
+   "farge": [
+    0.8784,
+    0.7137,
+    0.1647
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_e4e1dc",
+   "farge": [
+    0.8941,
+    0.8824,
+    0.8627
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_e6e2dc",
+   "farge": [
+    0.902,
+    0.8863,
+    0.8627
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_e6eef6",
+   "farge": [
+    0.902,
+    0.9333,
+    0.9647
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_e8b83a",
+   "farge": [
+    0.9098,
+    0.7216,
+    0.2275
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_e8d8dc",
+   "farge": [
+    0.9098,
+    0.8471,
+    0.8627
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_e8e4da",
+   "farge": [
+    0.9098,
+    0.8941,
+    0.8549
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_e8e8ee",
+   "farge": [
+    0.9098,
+    0.9098,
+    0.9333
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_e9e2cc",
+   "farge": [
+    0.9137,
+    0.8863,
+    0.8
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_e9e4ee",
+   "farge": [
+    0.9137,
+    0.8941,
+    0.9333
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_eaf0f0",
+   "farge": [
+    0.9176,
+    0.9412,
+    0.9412
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_ee8a5a",
+   "farge": [
+    0.9333,
+    0.5412,
+    0.3529
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_f0d9a0",
+   "farge": [
+    0.9412,
+    0.851,
+    0.6275
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_f0e6da",
+   "farge": [
+    0.9412,
+    0.902,
+    0.8549
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_f2e3c6",
+   "farge": [
+    0.949,
+    0.8902,
+    0.7765
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_f4f4f0",
+   "farge": [
+    0.9569,
+    0.9569,
+    0.9412
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Farge_f6d9b0",
+   "farge": [
+    0.9647,
+    0.851,
+    0.6902
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Filt",
+   "farge": [
+    0.6118,
+    0.6078,
+    0.6157
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.95,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Flaske_etikett",
+   "farge": [
+    0.9137,
+    0.8902,
+    0.8392
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.7,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Flaske_glass",
+   "farge": [
+    0.0431,
+    0.0588,
+    0.0392
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.06,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Gren",
+   "farge": [
+    0.3725,
+    0.298,
+    0.2275
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.85,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Gulv_furu",
+   "farge": [
+    0.8588,
+    0.7725,
+    0.7059
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.42,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "gulv_farge.jpg",
+   "normal_tekstur": "gulv_normal.jpg"
+  },
+  {
+   "navn": "M_Hull_svart",
+   "farge": [
+    0.0392,
+    0.0392,
+    0.0392
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.9,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Hvit_mobel",
+   "farge": [
+    0.9137,
+    0.9059,
+    0.8902
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.4,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Hvit_plast",
+   "farge": [
+    0.9373,
+    0.9255,
+    0.902
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.35,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Hylle_bok",
+   "farge": [
+    0.8667,
+    0.7059,
+    0.549
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.42,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Hylle_bok_sprosse",
+   "farge": [
+    0.6471,
+    0.4667,
+    0.3098
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.55,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Jord",
+   "farge": [
+    0.0902,
+    0.0745,
+    0.0588
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.95,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Kapsel_gull",
+   "farge": [
+    0.6627,
+    0.5176,
+    0.2627
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.35,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Kapsel_hvit",
+   "farge": [
+    0.8706,
+    0.8627,
+    0.8392
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.35,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Kapsel_rod",
+   "farge": [
+    0.5569,
+    0.1059,
+    0.1529
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.35,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Kapsel_sort",
+   "farge": [
+    0.0902,
+    0.0902,
+    0.102
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.35,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Knapp_metall",
+   "farge": [
+    0.851,
+    0.8392,
+    0.8157
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.22,
+   "metall": 1.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Lakk_rod",
+   "farge": [
+    0.5569,
+    0.0706,
+    0.0863
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.25,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Lampe",
+   "farge": [
+    0.851,
+    0.8275,
+    0.7961
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.45,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Lys_rod",
+   "farge": [
+    0.5961,
+    0.0627,
+    0.1647
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.45,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Malt_dor",
+   "farge": [
+    0.902,
+    0.8745,
+    0.8235
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.35,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Malt_list",
+   "farge": [
+    0.8549,
+    0.8235,
+    0.7765
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.38,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Malt_rekkverk",
+   "farge": [
+    0.7412,
+    0.7098,
+    0.6549
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.38,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Messing",
+   "farge": [
+    0.5608,
+    0.4784,
+    0.3333
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.35,
+   "metall": 1.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Morkt_tre",
+   "farge": [
+    0.1804,
+    0.1529,
+    0.1412
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Ovnsror_svart",
+   "farge": [
+    0.1059,
+    0.102,
+    0.1059
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.55,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Panel_mork",
+   "farge": [
+    0.2275,
+    0.1765,
+    0.1647
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.6,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "panel_mork_farge.jpg",
+   "normal_tekstur": "panel_mork_normal.jpg"
+  },
+  {
+   "navn": "M_Panel_tak",
+   "farge": [
+    0.8039,
+    0.7451,
+    0.7059
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.55,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "panel_tak_farge.jpg",
+   "normal_tekstur": "panel_tak_normal.jpg"
+  },
+  {
+   "navn": "M_Panel_vegg",
+   "farge": [
+    0.8118,
+    0.7529,
+    0.7255
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.55,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "panel_vegg_farge.jpg",
+   "normal_tekstur": "panel_vegg_normal.jpg"
+  },
+  {
+   "navn": "M_Papir",
+   "farge": [
+    0.902,
+    0.8863,
+    0.8627
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.8,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Potte",
+   "farge": [
+    0.4314,
+    0.3765,
+    0.3529
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.55,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Ramme_sort",
+   "farge": [
+    0.0863,
+    0.0784,
+    0.0863
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.35,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Samsung_borstet_stal",
+   "farge": [
+    0.7412,
+    0.7294,
+    0.7176
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.32,
+   "metall": 1.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Samsung_display",
+   "farge": [
+    0.0706,
+    0.902,
+    0.102
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 1.6,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Samsung_glass",
+   "farge": [
+    0.2275,
+    0.2196,
+    0.2078
+   ],
+   "alfa": 0.22,
+   "ruhet": 0.03,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Samsung_innside",
+   "farge": [
+    0.0314,
+    0.0314,
+    0.0392
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.18,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Samsung_side",
+   "farge": [
+    0.1647,
+    0.1569,
+    0.1608
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.38,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Samsung_svart",
+   "farge": [
+    0.0549,
+    0.0549,
+    0.0627
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.22,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Samsung_tekst",
+   "farge": [
+    0.8667,
+    0.8667,
+    0.8667
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Skinn",
+   "farge": [
+    0.3529,
+    0.1647,
+    0.102
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.38,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Skrue",
+   "farge": [
+    0.5412,
+    0.498,
+    0.4392
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.4,
+   "metall": 1.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Spot_lys",
+   "farge": [
+    1.0,
+    0.9569,
+    0.902
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 12.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Stoff",
+   "farge": [
+    0.7098,
+    0.6667,
+    0.6118
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.95,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Stolunderlag_plast",
+   "farge": [
+    0.6275,
+    0.5569,
+    0.5176
+   ],
+   "alfa": 0.28,
+   "ruhet": 0.3,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Terskel_eik",
+   "farge": [
+    0.5804,
+    0.4588,
+    0.3098
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.45,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Trad_krom",
+   "farge": [
+    0.8471,
+    0.8392,
+    0.8235
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.16,
+   "metall": 1.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Trappetrinn_furu",
+   "farge": [
+    0.7529,
+    0.5412,
+    0.3333
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.35,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Vinskap_display",
+   "farge": [
+    0.1843,
+    0.4824,
+    1.0
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 3.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Vinskap_displayvindu",
+   "farge": [
+    0.0824,
+    0.0902,
+    0.1098
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.1,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Vinskap_svart",
+   "farge": [
+    0.0863,
+    0.0824,
+    0.0902
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.42,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Vinskap_svart_blank",
+   "farge": [
+    0.0431,
+    0.0392,
+    0.0471
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.08,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Vinskap_svart_glass",
+   "farge": [
+    0.2078,
+    0.2196,
+    0.2275
+   ],
+   "alfa": 0.22,
+   "ruhet": 0.03,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
+   "navn": "M_Vinskap_svart_innside",
+   "farge": [
+    0.0353,
+    0.0353,
+    0.0392
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.35,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  }
+ ]
+}
