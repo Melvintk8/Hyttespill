@@ -85,6 +85,12 @@ Hytte > Lag spillet som nettside lager `Build/Nettside`. Den virker på PC, Mac 
 - Uvanlig flaskestørrelse og notater havner i notatet på flasken. Priser i andre valutaer enn NOK blir også et notat.
 - Vivino skriver é, å og lignende feil i filen. Det rettes når listen leses.
 
+### Flaskebilder fra en fil
+**Mer → Hent flaskebilder** leser en zip-fil med JPEG-bilder (høyst 699 kB hver) og `bilder.json`, en liste med `produsent`, `navn`, `argang` (0 uten årgang) og `fil`. Bildet havner på vinen med samme navn og årgang.
+
+- Viner som har bilde fra før, beholder det, så filen kan hentes flere ganger.
+- Pakken med familiens flasker er privat og ligger ikke i git. Bildene er hentet fra produsentenes egne nettsider, og er bare til bruk i samlingen, bak innlogging.
+
 ## Matmatching
 - Stilen finnes ut fra vintype og drue. Den første drua i listen teller mest. Mangler en kjent drue, brukes region og navn, ellers generelle råd for typen.
 - Uten vintype gis ingen råd. Matsiden sier fra om hvor mange viner det gjelder.

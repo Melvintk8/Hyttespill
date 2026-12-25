@@ -9,7 +9,7 @@ public class Nettleser : MonoBehaviour
 {
     public static bool Aktiv => Application.platform == RuntimePlatform.WebGLPlayer;
 
-    public const int MaksListe = 5000000;
+    public const int MaksListe = 5000000, MaksBildepakke = 20000000;
 
     static Nettleser mottaker;
     static TaskCompletionSource<byte[]> venter;
@@ -44,6 +44,14 @@ public class Nettleser : MonoBehaviour
     {
         Vent("Filen kunne ikke leses. Velg listen du eksporterte fra Vivino.");
         HytteVelgFil(mottaker.name, ".xlsx,.csv", MaksListe);
+        return venter.Task;
+    }
+
+    /// <summary>Zip-filen med flaskebilder. Null når brukeren avbryter.</summary>
+    public static Task<byte[]> VelgBildepakkeAsync()
+    {
+        Vent("Filen kunne ikke leses. Velg filen med flaskebilder.");
+        HytteVelgFil(mottaker.name, ".zip", MaksBildepakke);
         return venter.Task;
     }
 

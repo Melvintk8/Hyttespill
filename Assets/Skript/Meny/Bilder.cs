@@ -66,6 +66,7 @@ public static class Bildefil
 #if UNITY_WEBGL && !UNITY_EDITOR
     public static Task<byte[]> VelgAsync() => Nettleser.VelgBildeAsync(MaksBredde, MaksHoyde, FirestoreBildelager.MaksStorrelse);
     public static Task<byte[]> VelgListeAsync() => Nettleser.VelgListeAsync();
+    public static Task<byte[]> VelgBildepakkeAsync() => Nettleser.VelgBildepakkeAsync();
 #else
     /// <summary>Null når brukeren avbryter. Kaster LagringsFeil når filen ikke kan brukes.</summary>
     public static async Task<byte[]> VelgAsync()
@@ -80,11 +81,19 @@ public static class Bildefil
     /// <summary>Kjellerlisten fra Vivino. Null når brukeren avbryter.</summary>
     public static async Task<byte[]> VelgListeAsync()
     {
-        string sti = await VelgFilAsync("Velg listen fra Vivino", "\"org.openxmlformats.spreadsheetml.sheet\", \"public.comma-separated-values-text\"", "Liste fra Vivino (XLSX, CSV)\0*.xlsx;*.csv\0");
+        return Les(await VelgFilAsync("Velg listen fra Vivino", "\"org.openxmlformats.spreadsheetml.sheet\", \"public.comma-separated-values-text\"", "Liste fra Vivino (XLSX, CSV)\0*.xlsx;*.csv\0"), Nettleser.MaksListe);
+    }
+
+    /// <summary>Zip-filen med flaskebilder. Null når brukeren avbryter.</summary>
+    public static async Task<byte[]> VelgBildepakkeAsync() =>
+        Les(await VelgFilAsync("Velg filen med flaskebilder", "\"public.zip-archive\"", "Flaskebilder (ZIP)\0*.zip\0"), Nettleser.MaksBildepakke);
+
+    static byte[] Les(string sti, int maks)
+    {
         if (string.IsNullOrEmpty(sti)) return null;
         try
         {
-            if (new FileInfo(sti).Length > Nettleser.MaksListe) throw new LagringsFeil("Filen er for stor til å være en liste fra Vivino.");
+            if (new FileInfo(sti).Length > maks) throw new LagringsFeil("Filen er for stor.");
             return File.ReadAllBytes(sti);
         }
         catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { throw new LagringsFeil("Fikk ikke åpnet filen.", e); }

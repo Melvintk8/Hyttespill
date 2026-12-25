@@ -382,6 +382,60 @@ namespace Hytte.Kjeller.Tester
             File.WriteAllLines(fil + ".stil.txt", s.Viner.Select(v => $"{v.produsent} | {v.navn} | {v.argang} | {Tekster.Navn(v.type)} | {v.land} | {Vinkunnskap.Alle.ToList().IndexOf(Vinkunnskap.Stil(v))}"));
         }
 
+        static byte[] Pakke(string json, params (string navn, byte[] innhold)[] filer)
+        {
+            using (var ut = new MemoryStream())
+            {
+                using (var zip = new System.IO.Compression.ZipArchive(ut, System.IO.Compression.ZipArchiveMode.Create))
+                    foreach (var f in filer.Append(("bilder.json", System.Text.Encoding.UTF8.GetBytes(json))))
+                        using (Stream x = zip.CreateEntry(f.Item1).Open()) x.Write(f.Item2, 0, f.Item2.Length);
+                return ut.ToArray();
+            }
+        }
+
+        [Test]
+        public void BildepakkeGirBareVinerUtenBilde()
+        {
+            var jpg = new byte[] { 0xFF, 0xD8, 0xFF, 1 };
+            Vin med = Eksempel(), uten = Eksempel();
+            med.navn = "Med"; med.bilde = "gammelt"; uten.navn = "Château Uten"; uten.produsent = "";
+            Assert.IsTrue(s.RegistrerVinAsync(med, Nye(1)).GetAwaiter().GetResult().Ok);
+            Assert.IsTrue(s.RegistrerVinAsync(uten, Nye(1)).GetAwaiter().GetResult().Ok);
+            string json = $"[{{\"navn\":\"Med\",\"argang\":{med.argang},\"fil\":\"a.jpg\"}},{{\"navn\":\"Château Uten\",\"argang\":{uten.argang},\"fil\":\"a.jpg\"}},{{\"navn\":\"Finnes ikke\",\"fil\":\"a.jpg\"}}]";
+            List<Pakkebilde> p = Bildepakke.Les(Pakke(json, ("a.jpg", jpg)));
+            Assert.AreEqual((1, 1, 1), Bildepakke.Plan(s, p));
+
+            var lager = new FilBildelager(Path.Combine(mappe, "bilder"));
+            Resultat r = Bildepakke.LeggInnAsync(s, lager, p).GetAwaiter().GetResult();
+            Assert.IsTrue(r.Ok, r.Feil);
+            Vin etter = s.Viner.First(v => v.navn == "Château Uten");
+            CollectionAssert.AreEqual(jpg, lager.HentAsync(etter.bilde).GetAwaiter().GetResult());
+            Assert.AreEqual("gammelt", s.Viner.First(v => v.navn == "Med").bilde);
+            Assert.AreEqual((0, 2, 1), Bildepakke.Plan(s, p));
+        }
+
+        [Test]
+        public void BildepakkeAvviserAndreFiler()
+        {
+            Assert.Throws<LagringsFeil>(() => Bildepakke.Les(new byte[] { 1, 2, 3 }));
+            Assert.Throws<LagringsFeil>(() => Bildepakke.Les(Pakke("[]")));
+            Assert.Throws<LagringsFeil>(() => Bildepakke.Les(Pakke("[{\"navn\":\"A\",\"fil\":\"mangler.jpg\"}]")));
+            Assert.Throws<LagringsFeil>(() => Bildepakke.Les(Pakke("[{\"navn\":\"A\",\"fil\":\"a.jpg\"}]", ("a.jpg", new byte[] { 1, 2, 3 }))));
+        }
+
+        /// <summary>Prøver den ekte bildepakken mot den ekte listen. Begge er private, og ligger ikke i prosjektet.</summary>
+        [Test]
+        public void EkteBildepakkePasserTilListen()
+        {
+            string liste = Environment.GetEnvironmentVariable("HYTTE_VIVINO"), bilder = Environment.GetEnvironmentVariable("HYTTE_BILDER");
+            if (string.IsNullOrEmpty(liste) || string.IsNullOrEmpty(bilder)) Assert.Ignore("HYTTE_VIVINO eller HYTTE_BILDER er ikke satt.");
+            Assert.IsTrue(Vivinoimport.LeggInnAsync(s, Vivino.Les(File.ReadAllBytes(liste))).GetAwaiter().GetResult().Ok);
+            List<Pakkebilde> p = Bildepakke.Les(File.ReadAllBytes(bilder));
+            Assert.AreEqual((p.Count, 0, 0), Bildepakke.Plan(s, p));
+            Assert.IsTrue(Bildepakke.LeggInnAsync(s, new FilBildelager(Path.Combine(mappe, "bilder")), p).GetAwaiter().GetResult().Ok);
+            Assert.AreEqual(p.Count, s.Viner.Count(v => v.bilde != ""));
+        }
+
         class LagerUtenNett : IVinlager
         {
             public Task<Samlingsdata> HentAsync() => Task.FromResult(new Samlingsdata());

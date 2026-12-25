@@ -331,10 +331,11 @@ public class Vinmeny : MonoBehaviour
         {
             ("Siste hendelser", () => GaTil(() => new Vinhistorikk(this))),
             ("Hent liste fra Vivino", HentVivino),
+            ("Hent flaskebilder", HentBilder),
             ("Lagre sikkerhetskopi", Sikkerhetskopier),
             (prove ? "Logg inn på den ekte samlingen" : "Logg ut", kjeller.LoggUt)
         };
-        if (!Bildefil.KanVelge) valg.RemoveAll(v => v.Item2 == HentVivino);
+        if (!Bildefil.KanVelge) valg.RemoveAll(v => v.Item2 == HentVivino || v.Item2 == HentBilder);
         if (!Application.isMobilePlatform && !Application.isEditor && !Nettleser.Aktiv) valg.Add(("Avslutt spillet", Application.Quit));
         Velg("Mer", prove ? "Du ser på oppdiktede prøveviner." : $"Logget inn som {kjeller.Innlogging.Navn} ({kjeller.Innlogging.Epost}).", valg.ToArray());
     }
@@ -354,6 +355,31 @@ public class Vinmeny : MonoBehaviour
     {
         List<Vivinovin> liste = Vivino.Les(fil);
         GaTil(() => new Vivinoside(this, liste));
+    }
+
+    async void HentBilder()
+    {
+        try
+        {
+            byte[] fil = await Bildefil.VelgBildepakkeAsync();
+            if (fil == null || this == null || !ErApen || jobber) return;
+            VisBildepakke(fil);
+        }
+        catch (LagringsFeil e) { if (this != null) Meld(e.Message, 12f); }
+    }
+
+    void VisBildepakke(byte[] fil)
+    {
+        List<Pakkebilde> pakke = Bildepakke.Les(fil);
+        var (nye, harBilde, mangler) = Bildepakke.Plan(Samling, pakke);
+        string tekst = nye == 0 ? "Ingen viner får nytt bilde." : $"{nye} {(nye == 1 ? "vin" : "viner")} får bilde.";
+        if (harBilde > 0) tekst += $" {harBilde} har bilde fra før, og beholder det.";
+        if (mangler > 0) tekst += $" {mangler} av bildene hører til viner som ikke er registrert.";
+        if (nye == 0) { Velg("Flaskebilder", tekst, ("Ferdig", null)); return; }
+        Velg("Flaskebilder", tekst,
+            ("Legg inn bildene", () => Kjor(() => Bildepakke.LeggInnAsync(Samling, kjeller.Bilder, pakke, n => Meld($"Lagrer {n} av {nye} bilder …", 30f)),
+                nye == 1 ? "1 bilde er lagt inn." : $"{nye} bilder er lagt inn.")),
+            ("Avbryt", null));
     }
 
     void Sikkerhetskopier()
