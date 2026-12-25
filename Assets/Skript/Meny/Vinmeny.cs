@@ -330,11 +330,30 @@ public class Vinmeny : MonoBehaviour
         var valg = new List<(string, Action)>
         {
             ("Siste hendelser", () => GaTil(() => new Vinhistorikk(this))),
+            ("Hent liste fra Vivino", HentVivino),
             ("Lagre sikkerhetskopi", Sikkerhetskopier),
             (prove ? "Logg inn på den ekte samlingen" : "Logg ut", kjeller.LoggUt)
         };
+        if (!Bildefil.KanVelge) valg.RemoveAll(v => v.Item2 == HentVivino);
         if (!Application.isMobilePlatform && !Application.isEditor && !Nettleser.Aktiv) valg.Add(("Avslutt spillet", Application.Quit));
         Velg("Mer", prove ? "Du ser på oppdiktede prøveviner." : $"Logget inn som {kjeller.Innlogging.Navn} ({kjeller.Innlogging.Epost}).", valg.ToArray());
+    }
+
+    async void HentVivino()
+    {
+        try
+        {
+            byte[] fil = await Bildefil.VelgListeAsync();
+            if (fil == null || this == null || !ErApen || jobber) return;
+            VisVivino(fil);
+        }
+        catch (LagringsFeil e) { if (this != null) Meld(e.Message, 12f); }
+    }
+
+    void VisVivino(byte[] fil)
+    {
+        List<Vivinovin> liste = Vivino.Les(fil);
+        GaTil(() => new Vivinoside(this, liste));
     }
 
     void Sikkerhetskopier()

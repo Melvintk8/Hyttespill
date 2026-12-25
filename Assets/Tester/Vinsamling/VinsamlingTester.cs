@@ -311,6 +311,77 @@ namespace Hytte.Kjeller.Tester
             Assert.AreEqual(for_, lager.Lagringer);
         }
 
+        // --- Import fra Vivino -----------------------------------------------------------
+
+        const string Vivinoliste = "Winery,Wine name,Vintage,Country,Wine type,Link to wine,Bottle size,Cellar note,Bin number,Cellar Location,Tag,Purchase Price,Purchase Price Currency,Purchase Date,Purchase Location,Cellar Date\n" +
+            "ChÃ¢teau Test,Hommage Ã\u00A0 Kari,2020,France,Red Wine,x,0.75l,,,My cellar,,,,,,30-07-2026\n" +
+            "ChÃ¢teau Test,Hommage Ã\u00A0 Kari,2020,France,Red Wine,x,0.75l,,,My cellar,,512.5,NOK,,,30-07-2026\n" +
+            ",\"Brut, \"\"AÃ¿\"\"\",,Italy,Sparkling,x,1.5l,Gave fra Ola,,My cellar,,,,,,30-07-2026\n";
+
+        static byte[] Utf8(string s) => System.Text.Encoding.UTF8.GetBytes(s);
+
+        [Test]
+        public void VivinoLeserListen()
+        {
+            List<Vivinovin> l = Vivino.Les(Utf8(Vivinoliste));
+            Assert.AreEqual(2, l.Count);
+            Assert.AreEqual("Château Test", l[0].vin.produsent);
+            Assert.AreEqual("Hommage à Kari", l[0].vin.navn);
+            Assert.AreEqual("Frankrike", l[0].vin.land);
+            Assert.AreEqual(Vintype.Rodvin, l[0].vin.type);
+            Assert.AreEqual(Flaske.UkjentPris, l[0].flasker[0].prisOre);
+            Assert.AreEqual(51250, l[0].flasker[1].prisOre);
+            Assert.AreEqual("Brut, \"Aÿ\"", l[1].vin.navn);
+            Assert.AreEqual(0, l[1].vin.argang);
+            Assert.AreEqual("Gave fra Ola. Flaske på 1,5 l", l[1].flasker[0].notat);
+            Assert.AreEqual("Château", Vivino.RettTegn("Château"));
+            Assert.Throws<LagringsFeil>(() => Vivino.Les(Utf8("noe,helt,annet")));
+            Assert.Throws<LagringsFeil>(() => Vivino.Les(Utf8("PK ødelagt")));
+        }
+
+        [Test]
+        public void VivinoLeggerBareTilDetSomMangler()
+        {
+            List<Vivinovin> l = Vivino.Les(Utf8(Vivinoliste));
+            Vin finnes = Samlingsregler.Kopi(l[0].vin);
+            finnes.produsent = "";
+            Assert.IsTrue(s.RegistrerVinAsync(finnes, Nye(1, "svart_1_foran_1")).GetAwaiter().GetResult().Ok);
+            Resultat r = Vivinoimport.LeggInnAsync(s, l).GetAwaiter().GetResult();
+            Assert.IsTrue(r.Ok, r.Feil);
+            Assert.AreEqual(2, s.Viner.Count);
+            Assert.AreEqual(2, s.FlaskerAv(s.Viner[0].id).Count);
+            Assert.IsTrue(s.FlaskerAv(s.Viner[1].id)[0].plass.StartsWith("samsung"));
+            Assert.IsTrue(Vivinoimport.LeggInnAsync(s, l).GetAwaiter().GetResult().Ok);
+            Assert.AreEqual(3, s.Viner.Sum(v => s.AntallPaHytta(v.id)));
+            Assert.AreEqual(0, s.UtenPlass.Count);
+        }
+
+        [Test]
+        public void VivinoFyllerSkapeneOgLarRestenStaUtenPlass()
+        {
+            var v = new Vivinovin { vin = Eksempel() };
+            for (int i = 0; i < 131; i++) v.flasker.Add((100 * (i / 4), ""));
+            Resultat r = Vivinoimport.LeggInnAsync(s, new[] { v }).GetAwaiter().GetResult();
+            Assert.IsTrue(r.Ok, r.Feil);
+            Assert.AreEqual(131, s.AntallPaHytta(s.Viner[0].id));
+            Assert.AreEqual(2, s.UtenPlass.Count);
+        }
+
+        /// <summary>Prøver en ekte liste når HYTTE_VIVINO peker på en. Listen er privat, og ligger ikke i prosjektet.</summary>
+        [Test]
+        public void VivinoEkteListe()
+        {
+            string fil = Environment.GetEnvironmentVariable("HYTTE_VIVINO");
+            if (string.IsNullOrEmpty(fil)) Assert.Ignore("HYTTE_VIVINO er ikke satt.");
+            List<Vivinovin> l = Vivino.Les(File.ReadAllBytes(fil));
+            Resultat r = Vivinoimport.LeggInnAsync(s, l).GetAwaiter().GetResult();
+            Assert.IsTrue(r.Ok, r.Feil);
+            Assert.AreEqual(l.Sum(v => v.flasker.Count), s.Viner.Sum(v => s.AntallPaHytta(v.id)));
+            Assert.AreEqual(l.Count, s.Viner.Count);
+            File.WriteAllText(fil + ".ut.csv", s.EksporterCsv());
+            File.WriteAllLines(fil + ".stil.txt", s.Viner.Select(v => $"{v.produsent} | {v.navn} | {v.argang} | {Tekster.Navn(v.type)} | {v.land} | {Vinkunnskap.Alle.ToList().IndexOf(Vinkunnskap.Stil(v))}"));
+        }
+
         class LagerUtenNett : IVinlager
         {
             public Task<Samlingsdata> HentAsync() => Task.FromResult(new Samlingsdata());

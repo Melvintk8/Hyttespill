@@ -45,6 +45,29 @@ mergeInto(LibraryManager.library, {
     felt.click();
   },
 
+  // Åpner filvelgeren og sender filen tilbake uendret i base64. Tom tekst betyr avbrutt.
+  HytteVelgFil: function (objekt, typer, maksByte) {
+    var navn = UTF8ToString(objekt);
+    function svar(t) { SendMessage(navn, 'BildeValgt', t); }
+    var felt = document.createElement('input');
+    felt.type = 'file';
+    felt.accept = UTF8ToString(typer);
+    felt.style.display = 'none';
+    document.body.appendChild(felt);
+    felt.addEventListener('cancel', function () { felt.remove(); svar(''); });
+    felt.addEventListener('change', function () {
+      var fil = felt.files[0];
+      felt.remove();
+      if (!fil) { svar(''); return; }
+      if (fil.size > maksByte) { svar('feil'); return; }
+      var leser = new FileReader();
+      leser.onerror = function () { svar('feil'); };
+      leser.onload = function () { svar(String(leser.result).split(',')[1] || 'feil'); };
+      leser.readAsDataURL(fil);
+    });
+    felt.click();
+  },
+
   HytteLastNed: function (filnavn, innhold, type) {
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([UTF8ToString(innhold)], { type: UTF8ToString(type) }));

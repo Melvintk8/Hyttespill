@@ -76,6 +76,15 @@ Hytte > Lag spillet som nettside lager `Build/Nettside`. Den virker på PC, Mac 
 - Bilder krympes til høyst 900 × 1200 og lagres før vinen som viser til dem. Bilder kan velges på Mac og Windows, ikke på iPhone ennå. HEIC virker bare på Mac.
 - Sikkerhetskopien havner i `Dokumenter/Vinsamling`. Flaskebildene er ikke med.
 
+### Liste fra Vivino
+**Mer → Hent liste fra Vivino** leser kjellerlisten som Vivino eksporterer (XLSX eller CSV). Siden viser hva som blir lagt til før noe lagres.
+
+- Samme vin og årgang blir én vin med flere flasker. Bare flasker som mangler, legges til, så listen kan hentes flere ganger.
+- Hvitt og musserende havner først i Samsung-skapet, resten i det svarte. Når skapene er fulle, registreres flaskene uten fast plass.
+- Datoen i listen er når flasken ble lagt inn i Vivino, ikke når den ble kjøpt, så den tas ikke med. Region og drue finnes ikke i listen.
+- Uvanlig flaskestørrelse og notater havner i notatet på flasken. Priser i andre valutaer enn NOK blir også et notat.
+- Vivino skriver é, å og lignende feil i filen. Det rettes når listen leses.
+
 ## Matmatching
 - Stilen finnes ut fra vintype og drue. Den første drua i listen teller mest. Mangler en kjent drue, brukes region og navn, ellers generelle råd for typen.
 - Uten vintype gis ingen råd. Matsiden sier fra om hvor mange viner det gjelder.

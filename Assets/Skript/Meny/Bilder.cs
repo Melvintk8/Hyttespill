@@ -65,12 +65,29 @@ public static class Bildefil
 
 #if UNITY_WEBGL && !UNITY_EDITOR
     public static Task<byte[]> VelgAsync() => Nettleser.VelgBildeAsync(MaksBredde, MaksHoyde, FirestoreBildelager.MaksStorrelse);
+    public static Task<byte[]> VelgListeAsync() => Nettleser.VelgListeAsync();
 #else
     /// <summary>Null når brukeren avbryter. Kaster LagringsFeil når filen ikke kan brukes.</summary>
     public static async Task<byte[]> VelgAsync()
     {
-        string sti = Mac ? await Task.Run(VelgMac) : VelgWindows();
+        string sti = await VelgFilAsync("Velg et bilde av flasken", "\"public.image\"", "Bilder (JPG, PNG)\0*.jpg;*.jpeg;*.png\0");
         return string.IsNullOrEmpty(sti) ? null : await LesAsync(sti);
+    }
+
+    static async Task<string> VelgFilAsync(string tittel, string macTyper, string windowsFilter) =>
+        Mac ? await Task.Run(() => VelgMac(tittel, macTyper)) : VelgWindows(tittel, windowsFilter);
+
+    /// <summary>Kjellerlisten fra Vivino. Null når brukeren avbryter.</summary>
+    public static async Task<byte[]> VelgListeAsync()
+    {
+        string sti = await VelgFilAsync("Velg listen fra Vivino", "\"org.openxmlformats.spreadsheetml.sheet\", \"public.comma-separated-values-text\"", "Liste fra Vivino (XLSX, CSV)\0*.xlsx;*.csv\0");
+        if (string.IsNullOrEmpty(sti)) return null;
+        try
+        {
+            if (new FileInfo(sti).Length > Nettleser.MaksListe) throw new LagringsFeil("Filen er for stor til å være en liste fra Vivino.");
+            return File.ReadAllBytes(sti);
+        }
+        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { throw new LagringsFeil("Fikk ikke åpnet filen.", e); }
     }
 
     public static async Task<byte[]> LesAsync(string sti)
@@ -203,8 +220,8 @@ public static class Bildefil
 #if !UNITY_WEBGL || UNITY_EDITOR
     // --- Filvelgere ---------------------------------------------------------------------
 
-    static string VelgMac() => Start("/usr/bin/osascript", "-e", "activate", "-e",
-        "POSIX path of (choose file with prompt \"Velg et bilde av flasken\" of type {\"public.image\"})").Trim();
+    static string VelgMac(string tittel, string typer) => Start("/usr/bin/osascript", "-e", "activate", "-e",
+        $"POSIX path of (choose file with prompt \"{tittel}\" of type {{{typer}}})").Trim();
 
     static string Start(string program, params string[] argumenter)
     {
@@ -225,21 +242,21 @@ public static class Bildefil
     }
 
 #if UNITY_IOS && !UNITY_EDITOR
-    static string VelgWindows() => "";
+    static string VelgWindows(string tittel, string filter) => "";
 #else
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     class ApneFil
     {
         public int storrelse = Marshal.SizeOf(typeof(ApneFil));
         public IntPtr eier, instans;
-        public string filter = "Bilder (JPG, PNG)\0*.jpg;*.jpeg;*.png\0";
+        public string filter;
         public string egetFilter;
         public int maksEgetFilter, filterNr = 1;
         public IntPtr fil;
         public int maksFil = 1024;
         public string filtittel;
         public int maksFiltittel;
-        public string mappe, tittel = "Velg et bilde av flasken";
+        public string mappe, tittel;
         public int flagg = 0x00080000 | 0x00001000 | 0x00000800 | 0x00000008;     // utforsker, filen må finnes, stien må finnes, ikke bytt mappe
         public short filstart, endelse;
         public string standardendelse;
@@ -252,9 +269,9 @@ public static class Bildefil
     [DllImport("comdlg32.dll", CharSet = CharSet.Unicode)]
     static extern bool GetOpenFileNameW([In, Out] ApneFil valg);
 
-    static string VelgWindows()
+    static string VelgWindows(string tittel, string filter)
     {
-        var valg = new ApneFil();
+        var valg = new ApneFil { tittel = tittel, filter = filter };
         valg.fil = Marshal.AllocHGlobal(valg.maksFil * 2);
         try
         {
