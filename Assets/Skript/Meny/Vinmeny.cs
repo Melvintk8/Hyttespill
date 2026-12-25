@@ -55,6 +55,7 @@ public class Vinmeny : MonoBehaviour
         tilbake = new InputAction(type: InputActionType.Button);
         foreach (string k in new[] { "<Keyboard>/escape", "<Gamepad>/buttonEast" }) tilbake.AddBinding(k);
 
+        Ui.RettSkriftINettleser();
         Bygg();
         kjeller.Endret += SamlingEndret;
         kjeller.ModusEndret += ModusEndret;

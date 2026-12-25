@@ -69,6 +69,15 @@ namespace Hytte.Kjeller.Tester
             Assert.AreSame(Vinkunnskap.KraftigRod, Vinkunnskap.Stil(v));
         }
 
+        [Test]
+        public void SkriftenPaNettsidenHarAlleTegnene()
+        {
+            var skrift = UnityEngine.Resources.Load<UnityEngine.Font>("Nettskrift");
+            Assert.IsNotNull(skrift);
+            string tekst = "«»–—’“”…°%ÆØÅæøå" + string.Concat(Vinopplysninger.Alle.Select(o => o.druer + o.omrade + o.laget + o.smak + o.passerTil + o.serveres + o.tips + o.lagring + o.merk + string.Concat(o.Kilder.Select(k => k.navn))));
+            Assert.AreEqual("", new string(tekst.Distinct().Where(c => !skrift.HasCharacter(c)).ToArray()));
+        }
+
         /// <summary>Prøver den ekte listen når HYTTE_VIVINO peker på den. Hver vin skal treffe nøyaktig én opplysning, med riktig årgang.</summary>
         [Test]
         public void EkteListeHarOpplysninger()

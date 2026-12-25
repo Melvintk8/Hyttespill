@@ -113,6 +113,7 @@ Det er to like skap med 96 plasser hver. Samsung-skapet ble fjernet 25.12.2026.
 - En vin finnes når alle ordene i `nokkel` står i produsent og navn, og typen stemmer. Er årgangen en annen, vises et forbehold, og drikkevinduet utelates.
 - Nye viner er ikke slått opp. Legg til en `Vinopplysning` med kilde for å gi dem egne opplysninger. Felt uten dekning i en kilde skal stå tomme. `EkteListeHarOpplysninger` sjekker mot Vivino-listen når `HYTTE_VIVINO` er satt.
 - Opplysningene følger med spillet, og lagres ikke i databasen.
+- Nettsiden bruker skriften `Assets/Skrift/Resources/Nettskrift.ttf` (Liberation Sans, åpen lisens), fordi Unitys innebygde skrift mangler tegn som tankestrek der.
 - Kunnskapen ligger i kode og ikke i ScriptableObjects, så reglene kan testes uten en scene.
 
 ## Firebase

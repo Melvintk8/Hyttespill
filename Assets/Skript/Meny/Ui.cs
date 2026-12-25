@@ -15,9 +15,17 @@ public static class Ui
     static Font brod, overskrift;
     static Sprite rund, sirkel, flaske;
 
-    static Font Brod => brod != null ? brod : brod = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+    // Unitys innebygde skrift mangler tegn som – og ’ på en nettside, så der brukes en skrift som følger med spillet
+    static Font Brod => brod != null ? brod : brod = Nettleser.Aktiv ? Resources.Load<Font>("Nettskrift") : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
     // Georgia finnes på både Mac, Windows og iPhone, men en nettside får ikke bruke skriftene på maskinen
     static Font Overskrift => overskrift != null ? overskrift : overskrift = Nettleser.Aktiv ? Brod : Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, Tittel);
+
+    /// <summary>Tekstene som ligger ferdig i scenen, får også skriften med alle tegnene.</summary>
+    public static void RettSkriftINettleser()
+    {
+        if (!Nettleser.Aktiv) return;
+        foreach (Text t in UnityEngine.Object.FindObjectsByType<Text>(FindObjectsInactive.Include)) t.font = Brod;
+    }
 
     static Color Hex(int h) => new Color32((byte)(h >> 16), (byte)(h >> 8), (byte)h, 255);
 
