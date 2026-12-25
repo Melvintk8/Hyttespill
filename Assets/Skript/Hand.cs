@@ -197,7 +197,8 @@ public class Hand : MonoBehaviour
         if (Ned(Handling.Info)) VekslInfo();
 
         Skapdor dor = DorISiktet(out bool pekerPaBladet);
-        if (!pekerPaBladet && Sikt(ledige.Where(p => !holdtErBred || Nabo(p) != ""), out Vinskap s, out string plass))
+        Vintype type = kjeller.Samling.FinnVin(holdt.vinId).type;
+        if (!pekerPaBladet && Sikt(ledige.Where(p => Plassregister.Passer(Plassregister.Finn(p), type) && (!holdtErBred || Nabo(p) != "")), out Vinskap s, out string plass))
         {
             string ekstra = holdtErBred ? Nabo(plass) : "";
             VisForslag(s, plass, ekstra);
@@ -213,7 +214,8 @@ public class Hand : MonoBehaviour
         VisForslag(null, null, "");
         bool vedDor = Dorhint(dor);
         TilbyFlaskevalg();
-        return vedDor ? "" : Vinnavn(holdt);
+        bool feilSkap = vedDor && dor.ErApen && dor.TryGetComponent(out Vinskap ved) && ved.Skap != Plassregister.SkapFor(type);
+        return feilSkap ? Plassregister.FeilSkap(type) : vedDor ? "" : Vinnavn(holdt);
     }
 
     void TilbyFlaskevalg()

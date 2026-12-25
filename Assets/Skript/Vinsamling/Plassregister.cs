@@ -5,7 +5,7 @@ namespace Hytte.Kjeller
     public class Plass
     {
         public string Id { get; internal set; }
-        /// <summary>samsung eller svart</summary>
+        /// <summary>rodvin, svart (hvitvinsskapet) eller samsung (fjernet)</summary>
         public string Skap { get; internal set; }
         /// <summary>1 er øverst. bunn er bunnrommet i Samsung-skapet.</summary>
         public string Hylle { get; internal set; }
@@ -22,20 +22,22 @@ namespace Hytte.Kjeller
         {
             get
             {
-                string skap = Skap == "samsung" ? "Samsung-skapet" : "Svart skap";
                 string hylle = Hylle == "bunn" ? "bunnrommet" : $"hylle {Hylle}";
                 string rad = Rad == "" ? "" : $", {Rad}";
-                return $"{skap}, {hylle}{rad}, plass {Nr}";
+                return $"{Plassregister.Skapnavn(Skap)}, {hylle}{rad}, plass {Nr}";
             }
         }
     }
 
     /// <summary>
-    /// De 129 plassene i de to skapene. Id er navnet på objektet i 3D-modellen uten "Plass_".
+    /// De 192 plassene i de to skapene, som er like. Rødvinsskapet står til venstre for døra og har id-er som
+    /// rodvin_1_foran_1. Hvitvinsskapet er det svarte skapet som alltid har stått der, og beholder svart_1_foran_1.
+    /// Samsung-skapet ble fjernet 25.12.2026. Plassene i det kan ikke brukes, men finnes fortsatt i historikken,
+    /// og på flasker som ikke er flyttet ennå.
     /// </summary>
     public static class Plassregister
     {
-        public const string Objektprefiks = "Plass_";
+        public const string Objektprefiks = "Plass_", Rodvinsskap = "rodvin", Hvitvinsskap = "svart", FjernetSkap = "samsung";
 
         static readonly List<Plass> alle = new List<Plass>();
         static readonly Dictionary<string, Plass> perId = new Dictionary<string, Plass>();
@@ -45,10 +47,11 @@ namespace Hytte.Kjeller
 
         static Plassregister()
         {
+            foreach (string skap in new[] { Rodvinsskap, Hvitvinsskap })
             for (int hylle = 1; hylle <= 7; hylle++)
                 foreach (string rad in new[] { "foran", "bak" })
                     for (int nr = 1; nr <= (hylle == 7 ? 12 : 6); nr++)
-                        Legg($"svart_{hylle}_{rad}_{nr}", "svart", hylle.ToString(), rad, nr, nr > 6 ? 2 : 1);
+                        Legg($"{skap}_{hylle}_{rad}_{nr}", skap, hylle.ToString(), rad, nr, nr > 6 ? 2 : 1);
 
             for (int hylle = 1; hylle <= 5; hylle++)
                 for (int nr = 1; nr <= 5; nr++)
@@ -61,11 +64,21 @@ namespace Hytte.Kjeller
         static void Legg(string id, string skap, string hylle, string rad, int nr, int lag)
         {
             var p = new Plass { Id = id, Skap = skap, Hylle = hylle, Rad = rad, Nr = nr, Lag = lag };
-            alle.Add(p);
+            if (skap != FjernetSkap) alle.Add(p);
             perId.Add(id, p);
             if (!perRekke.TryGetValue(p.Rekke, out var rekke)) perRekke.Add(p.Rekke, rekke = new List<Plass>());
             rekke.Add(p);
         }
+
+        public static string Skapnavn(string skap) =>
+            skap == Rodvinsskap ? "Rødvinsskapet" : skap == Hvitvinsskap ? "Hvitvinsskapet" : "Samsung-skapet (fjernet)";
+
+        /// <summary>Rødvin har sitt eget skap. Alt annet, også musserende og rosé, står i hvitvinsskapet.</summary>
+        public static string SkapFor(Vintype type) => type == Vintype.Rodvin ? Rodvinsskap : Hvitvinsskap;
+
+        public static bool Passer(Plass p, Vintype type) => p != null && p.Skap == SkapFor(type);
+
+        public static string FeilSkap(Vintype type) => type == Vintype.Rodvin ? "Rødvin skal stå i rødvinsskapet." : "Rødvinsskapet er bare for rødvin.";
 
         public static Plass Finn(string id) => id != null && perId.TryGetValue(id, out Plass p) ? p : null;
 

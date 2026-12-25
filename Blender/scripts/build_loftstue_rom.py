@@ -319,21 +319,17 @@ for i in range(22):
     y = -.745 - i * .022
     box(f'Panelovn_rist_{i + 1:02d}', (-HALF + .035, -HALF + .065), (y, y - .010), (.4395, .4405), 'hull', F, 0)
 
-# --- Samsung-skapet (steg 3) -----------------------------------------------------------------------------
+# --- Vinskapene: hvitvin til høyre for døra, rødvin til venstre -------------------------------------------
+# Samsung-skapet ble fjernet 2026-12-25 og erstattet av et skap til av den svarte typen.
 import build_vinskap_samsung as samsung
-for ob in list(bpy.data.objects):
-    if ob.name.startswith('Vinskap_samsung'):
-        bpy.data.objects.remove(ob, do_unlink=True)
-rot = samsung.build(sys.modules[__name__], (-HALF + .52, -.278, 0), math.radians(90))
-samsung.sample_bottles(sys.modules[__name__], rot)
-
-# --- Det svarte skapet (steg 4) ---------------------------------------------------------------------------
 import build_vinskap_svart as svart
 for ob in list(bpy.data.objects):
-    if ob.name.startswith('Vinskap_svart'):
+    if ob.name.startswith('Vinskap_'):
         bpy.data.objects.remove(ob, do_unlink=True)
 rot = svart.build(sys.modules[__name__], (.932, -.353, 0), math.radians(-90))
+rodvin = svart.copy(sys.modules[__name__], rot, 'rodvin', (-.932, -.353, 0), math.radians(90))
 samsung.sample_bottles(sys.modules[__name__], rot)
+samsung.sample_bottles(sys.modules[__name__], rodvin)
 
 # --- Møbler og pynt (steg 5) ----------------------------------------------------------------------------------
 import build_mobler as mobler

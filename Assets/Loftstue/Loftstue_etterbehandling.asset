@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-1540120267506988427
+--- !u!114 &-752918165719263342
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -59,9 +59,9 @@ MonoBehaviour:
   m_Name: Loftstue_etterbehandling
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.VolumeProfile
   components:
-  - {fileID: -1540120267506988427}
-  - {fileID: 141997776125566278}
---- !u!114 &141997776125566278
+  - {fileID: -752918165719263342}
+  - {fileID: 622826937296411726}
+--- !u!114 &622826937296411726
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}

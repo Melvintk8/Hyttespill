@@ -137,6 +137,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2a852ad7c764e4cae9e8abcb34b002ae, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Vinskap
+  skap: svart
   kjeller: {fileID: 0}
   flaskePrefab: {fileID: 4242828247444591790, guid: 45658791c51cc4046aafa055af9bdf69, type: 3}
 --- !u!1 &5822646449751214206 stripped

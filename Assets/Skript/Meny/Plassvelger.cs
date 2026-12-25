@@ -5,7 +5,7 @@ using Hytte.Kjeller;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Begge skapene sett forfra, der man trykker på plassene flaskene skal stå på.</summary>
+/// <summary>Skapet for vintypen sett forfra, der man trykker på plassene flaskene skal stå på.</summary>
 public class Plassvelger : Vinmeny.Side
 {
     static float Rute => Beroring.Aktiv ? 47f : 54f;
@@ -21,15 +21,16 @@ public class Plassvelger : Vinmeny.Side
     readonly Dictionary<string, (Image flate, Button knapp)> ruter = new Dictionary<string, (Image, Button)>();
     bool bred;
 
+    /// <param name="type">Avgjør hvilket skap som vises.</param>
     /// <param name="maks">Hvor mange flasker som skal plasseres.</param>
     /// <param name="flyttes">Flasken som flyttes, eller null for nye flasker. Bare den kan være bred.</param>
     /// <param name="ferdig">Får plassene i rekkefølge. For en bred flaske er det to.</param>
-    public Plassvelger(Vinmeny meny, string tittel, int maks, IEnumerable<string> fraFor, Flaske flyttes, Action<List<string>, bool> ferdig)
+    public Plassvelger(Vinmeny meny, string tittel, Vintype type, int maks, IEnumerable<string> fraFor, Flaske flyttes, Action<List<string>, bool> ferdig)
     {
         this.meny = meny;
         this.maks = maks;
         this.flyttes = flyttes;
-        valgt.AddRange(fraFor.Where(p => p != ""));
+        valgt.AddRange(fraFor.Where(p => Plassregister.Passer(Plassregister.Finn(p), type)));
         bred = flyttes != null && flyttes.ekstraPlass != "";
 
         RectTransform side = Ui.Kolonne(meny.NySide("Plassvelger"), 20f);
@@ -52,24 +53,20 @@ public class Plassvelger : Vinmeny.Side
             under = Ui.Rull(side, 16f, out ScrollRect rull);
             Ui.Mal(rull, -1f, -1f, 1f, 1f);
         }
-        RectTransform skap = Ui.Rad(Ui.Ny("Skap", under), Beroring.Aktiv ? 16f : 40f, 0, 0, TextAnchor.UpperLeft);
-        RectTransform svart = Skap(skap, "Svart skap");
-        RectTransform rad = Ui.Rad(Ui.Ny("Overskrift", svart), Luft);
+        string navn = Plassregister.SkapFor(type);
+        RectTransform skap = Skap(Ui.Rad(Ui.Ny("Skap", under), 0f, 0, 0, TextAnchor.UpperLeft), Plassregister.Skapnavn(navn));
+        RectTransform rad = Ui.Rad(Ui.Ny("Overskrift", skap), Luft);
         Ui.Mal(Ui.Skrift(rad, "", Ui.Liten, Ui.Dempet), Navnebredde);
         foreach (string t in new[] { "Foran", "Bak" }) Ui.Mal(Ui.Skrift(rad, t, Ui.Liten, Ui.Dempet), 6 * Rute + 5 * 6f);
         for (int h = 1; h <= 7; h++)
             foreach (int lag in h == 7 ? new[] { 2, 1 } : new[] { 1 })
             {
-                rad = Hylle(svart, lag == 2 ? "7, øverst" : h.ToString());
-                foreach (string r in new[] { "foran", "bak" }) Gruppe(rad, p => p.Skap == "svart" && p.Hylle == h.ToString() && p.Rad == r && p.Lag == lag);
+                rad = Hylle(skap, lag == 2 ? "7, øverst" : h.ToString());
+                foreach (string r in new[] { "foran", "bak" }) Gruppe(rad, p => p.Skap == navn && p.Hylle == h.ToString() && p.Rad == r && p.Lag == lag);
             }
 
-        RectTransform samsung = Skap(skap, "Samsung-skapet");
-        for (int h = 1; h <= 5; h++) Gruppe(Hylle(samsung, h.ToString()), p => p.Skap == "samsung" && p.Hylle == h.ToString());
-        foreach (int lag in new[] { 2, 1 }) Gruppe(Hylle(samsung, lag == 2 ? "Bunn, øverst" : "Bunn"), p => p.Hylle == "bunn" && p.Lag == lag);
-
         RectTransform forklaring = Ui.Rad(Ui.Ny("Forklaring", under), 14f);
-        foreach ((string t, Color f) in new[] { ("Ledig", Ui.Feltfarge), ("Valgt", Ui.Gull), ("Opptatt, i vinens farge", Ui.Vinfarge(Vintype.Rodvin)) })
+        foreach ((string t, Color f) in new[] { ("Ledig", Ui.Feltfarge), ("Valgt", Ui.Gull), ("Opptatt, i vinens farge", Ui.Vinfarge(type == Vintype.Ukjent ? Vintype.Hvitvin : type)) })
         {
             Ui.Mal(Ui.Boks("Farge", forklaring, f), 28f, 28f);
             Ui.Skrift(forklaring, t + "      ", Ui.Liten, Ui.Dempet).horizontalOverflow = HorizontalWrapMode.Overflow;

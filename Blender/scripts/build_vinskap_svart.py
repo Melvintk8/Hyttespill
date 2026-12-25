@@ -163,3 +163,21 @@ def build(r, location, angle):
             ob.parent = root
     root.location, root.rotation_euler = location, (0, 0, angle)
     return root
+
+
+def copy(r, root, tag, location, angle):
+    """Et likt skap et annet sted, med egne navn på delene og plassene. Deler mesh med det første."""
+    new = {}
+    for o in [root] + list(root.children_recursive):
+        c = o.copy()
+        c.name = o.name.replace('svart', tag).replace('Svart', tag.capitalize())
+        if 'skap' in c:
+            c['skap'] = tag
+        r.g.coll('Vinskap_' + tag).objects.link(c)
+        new[o] = c
+    for o, c in new.items():
+        if o.parent in new:
+            c.parent = new[o.parent]
+            c.matrix_parent_inverse = o.matrix_parent_inverse.copy()
+    new[root].location, new[root].rotation_euler = location, (0, 0, angle)
+    return new[root]

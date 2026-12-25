@@ -472,6 +472,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Genser
+    second: {fileID: 2100000, guid: d637018c75d8c40378f31da2344b481d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Gren
     second: {fileID: 2100000, guid: a56c6a65d214148c7936b3c5d74c6dc7, type: 2}
   - first:
@@ -479,6 +484,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Gulv_furu
     second: {fileID: 2100000, guid: 86b6b4844f7984054838eb06ba9eb2dc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Hud
+    second: {fileID: 2100000, guid: a46b091ee745845efbd05a071b2fb693, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -582,6 +592,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Negl
+    second: {fileID: 2100000, guid: b48f6836c06184c0eabbc84d9c79ace6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Ovnsror_svart
     second: {fileID: 2100000, guid: 9915bb50945b44ee4a300c3a74dbb495, type: 2}
   - first:
@@ -674,6 +689,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Stolunderlag_plast
     second: {fileID: 2100000, guid: b8bdc82bcea64473ebe0036b889c064c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Symboltekst
+    second: {fileID: 2100000, guid: e1c56aa5089ec4e909134558a271994f, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

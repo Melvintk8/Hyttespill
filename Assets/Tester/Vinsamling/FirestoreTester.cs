@@ -128,29 +128,29 @@ namespace Hytte.Kjeller.Tester
         [Test]
         public void AltKommerLiktTilbake()
         {
-            Ok(kari.RegistrerVinAsync(Eksempel(), Nye(3, "svart_1_foran_1", "samsung_1_1")));
+            Ok(kari.RegistrerVinAsync(Eksempel(), Nye(3, "rodvin_1_foran_1", "rodvin_2_foran_1")));
             Ok(kari.RegistrerVinAsync(new Vin { navn = "Uten noe" }, Nye(1)));
-            Ok(kari.TaUtAsync(kari.FlaskePa("samsung_1_1").id, true, "Julaften"));
+            Ok(kari.TaUtAsync(kari.FlaskePa("rodvin_2_foran_1").id, true, "Julaften"));
             Vinsamling ny = Apne("Per");
             Assert.AreEqual(kari.EksporterJson(), ny.EksporterJson().Replace("Per", "Kari"));
-            Ok(ny.FlyttAsync(ny.FlaskePa("svart_1_foran_1").id, "svart_1_foran_2"));
+            Ok(ny.FlyttAsync(ny.FlaskePa("rodvin_1_foran_1").id, "rodvin_1_foran_2"));
         }
 
         [Test]
         public void AndreSerEndringenOgHenterBareDetNye()
         {
-            Ok(kari.RegistrerVinAsync(Eksempel(), Nye(129, Plassregister.Alle.Select(p => p.Id).ToArray())));
+            Ok(kari.RegistrerVinAsync(Eksempel(), Nye(96, Plassregister.Alle.Where(p => p.Skap == "rodvin").Select(p => p.Id).ToArray())));
             int kall = 0;
             ola.Endret += () => kall++;
             Ok(ola.HentAsync());
             Assert.AreEqual(1, kall);
-            Assert.AreEqual(0, ola.LedigePlasser().Count);
+            Assert.IsFalse(ola.LedigePlasser().Any(p => p.Skap == "rodvin"));
 
-            Ok(kari.TaUtAsync(kari.FlaskePa("svart_1_foran_1").id));
+            Ok(kari.TaUtAsync(kari.FlaskePa("rodvin_1_foran_1").id));
             db.spurteDokumenter = 0;
             Ok(ola.HentAsync());
             Assert.AreEqual(2, db.spurteDokumenter, "Én flaske og én hendelse");
-            Assert.IsNull(ola.FlaskePa("svart_1_foran_1"));
+            Assert.IsNull(ola.FlaskePa("rodvin_1_foran_1"));
 
             db.kall = 0;
             Ok(ola.HentAsync());
@@ -164,9 +164,9 @@ namespace Hytte.Kjeller.Tester
             Ok(kari.RegistrerVinAsync(Eksempel(), Nye(2)));
             Ok(ola.HentAsync());
             string a = kari.UtenPlass[0].id, b = kari.UtenPlass[1].id;
-            Ok(kari.FlyttAsync(a, "samsung_1_1"));
-            Ok(ola.FlyttAsync(b, "samsung_1_2"));
-            Assert.AreEqual(a, ola.FlaskePa("samsung_1_1").id, "Ola skal også få med seg det Kari gjorde");
+            Ok(kari.FlyttAsync(a, "rodvin_2_foran_1"));
+            Ok(ola.FlyttAsync(b, "rodvin_2_foran_2"));
+            Assert.AreEqual(a, ola.FlaskePa("rodvin_2_foran_1").id, "Ola skal også få med seg det Kari gjorde");
         }
 
         [Test]
@@ -175,9 +175,9 @@ namespace Hytte.Kjeller.Tester
             Ok(kari.RegistrerVinAsync(Eksempel(), Nye(2)));
             Ok(ola.HentAsync());
             string a = kari.UtenPlass[0].id, b = kari.UtenPlass[1].id;
-            db.forLagring = () => Ok(kari.FlyttAsync(a, "samsung_1_1"));
-            Feiler(ola.FlyttAsync(b, "samsung_1_1"), "opptatt");
-            Assert.AreEqual(a, ola.FlaskePa("samsung_1_1").id);
+            db.forLagring = () => Ok(kari.FlyttAsync(a, "rodvin_2_foran_1"));
+            Feiler(ola.FlyttAsync(b, "rodvin_2_foran_1"), "opptatt");
+            Assert.AreEqual(a, ola.FlaskePa("rodvin_2_foran_1").id);
             Assert.AreEqual(1, Apne("Per").UtenPlass.Count);
         }
 
@@ -206,7 +206,7 @@ namespace Hytte.Kjeller.Tester
             db.mistSvaret = true;
             Ok(kari.RegistrerVinAsync(Eksempel(), Nye(1)));
             Assert.AreEqual(1, Apne("Per").Viner.Count);
-            Ok(kari.FlyttAsync(kari.UtenPlass[0].id, "samsung_1_1"));
+            Ok(kari.FlyttAsync(kari.UtenPlass[0].id, "rodvin_2_foran_1"));
         }
 
         [Test]
@@ -215,16 +215,31 @@ namespace Hytte.Kjeller.Tester
             Ok(kari.RegistrerVinAsync(Eksempel(), Nye(1)));
             db.utenNett = true;
             Feiler(kari.HentAsync(), "Ingen kontakt");
-            Feiler(kari.FlyttAsync(kari.UtenPlass[0].id, "samsung_1_1"), "sjekk samlingen");
+            Feiler(kari.FlyttAsync(kari.UtenPlass[0].id, "rodvin_2_foran_1"), "sjekk samlingen");
             Assert.AreEqual(1, kari.UtenPlass.Count);
             db.utenNett = false;
-            Ok(kari.FlyttAsync(kari.UtenPlass[0].id, "samsung_1_1"));
+            Ok(kari.FlyttAsync(kari.UtenPlass[0].id, "rodvin_2_foran_1"));
+        }
+
+        [Test]
+        public void FlaskerRyddesTilRiktigSkapISkyen()
+        {
+            string id = Ok(kari.RegistrerVinAsync(Eksempel(), Nye(20, kari.VelgPlasser(Vintype.Rodvin, 20).ToArray())));
+            Vin v = kari.FinnVin(id);
+            v.type = Vintype.Hvitvin;
+            Ok(kari.RedigerVinAsync(v));
+            db.forLagring = () => { Ok(ola.HentAsync()); Ok(ola.TaUtAsync(ola.FlaskePa("rodvin_1_foran_1").id)); };
+            Feiler(kari.RyddSkapeneAsync(), "Prøv igjen");
+            Ok(kari.RyddSkapeneAsync());
+            Vinsamling per = Apne("Per");
+            Assert.AreEqual(19, per.AntallPaHytta(id));
+            Assert.AreEqual(19, per.FlaskerAv(id).Count(f => f.plass.StartsWith("svart_")));
         }
 
         [Test]
         public void SikkerhetskopiKanLesesInnISkyen()
         {
-            Ok(kari.RegistrerVinAsync(Eksempel(), Nye(2, "samsung_1_1")));
+            Ok(kari.RegistrerVinAsync(Eksempel(), Nye(2, "rodvin_2_foran_1")));
             Ok(kari.TaUtAsync(kari.UtenPlass[0].id));
             db = new LiksomFirestore();
             Vinsamling ny = Apne("Per");

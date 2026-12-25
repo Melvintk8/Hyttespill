@@ -142,7 +142,7 @@ public class Vindetaljer : Vinmeny.Side
 
     void Flytt(Flaske f)
     {
-        meny.Bytt(new Plassvelger(meny, "Hvor skal flasken stå?", 1, new[] { f.plass, f.ekstraPlass }, f,
+        meny.Bytt(new Plassvelger(meny, "Hvor skal flasken stå?", meny.Samling.FinnVin(f.vinId).type, 1, new[] { f.plass, f.ekstraPlass }, f,
             (plasser, bred) => meny.Kjor(() => meny.Samling.FlyttAsync(f.id, plasser.Count > 0 ? plasser[0] : "", bred ? plasser[1] : ""), "Flasken er flyttet.",
                 _ => meny.Bytt(Igjen()))) { Forrige = Igjen });
     }

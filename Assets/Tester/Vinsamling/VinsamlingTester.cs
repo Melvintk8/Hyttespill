@@ -61,13 +61,12 @@ namespace Hytte.Kjeller.Tester
         public void PlasseneErDeSammeSomI3DModellen()
         {
             var modell = new List<string>();
-            foreach (string navn in new[] { "Vinskap_samsung", "Vinskap_svart" })
-            {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Loftstue/Prefabs/{navn}.prefab");
-                modell.AddRange(prefab.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith(Plassregister.Objektprefiks))
-                    .Select(t => t.name.Substring(Plassregister.Objektprefiks.Length)));
-            }
-            Assert.AreEqual(129, modell.Count);
+            // Skapene er like, og bruker samme modell
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Loftstue/Prefabs/Vinskap_svart.prefab");
+            foreach (string skap in new[] { "rodvin", "svart" })
+                modell.AddRange(prefab.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Plass_svart"))
+                    .Select(t => skap + t.name.Substring("Plass_svart".Length)));
+            Assert.AreEqual(192, modell.Count);
             CollectionAssert.AreEquivalent(modell, Plassregister.Alle.Select(p => p.Id));
         }
 
@@ -77,8 +76,8 @@ namespace Hytte.Kjeller.Tester
             Assert.IsTrue(Plassregister.ErNaboer("svart_1_foran_2", "svart_1_foran_3"));
             Assert.IsFalse(Plassregister.ErNaboer("svart_1_foran_2", "svart_1_bak_3"));
             Assert.IsFalse(Plassregister.ErNaboer("svart_7_foran_6", "svart_7_foran_7"));
-            Assert.IsFalse(Plassregister.ErNaboer("samsung_bunn_4", "samsung_bunn_5"));
-            CollectionAssert.AreEqual(new[] { "samsung_1_2" }, Plassregister.Naboer("samsung_1_1").Select(p => p.Id));
+            Assert.IsFalse(Plassregister.ErNaboer("svart_1_foran_6", "rodvin_1_foran_1"));
+            CollectionAssert.AreEqual(new[] { "svart_1_foran_2" }, Plassregister.Naboer("svart_1_foran_1").Select(p => p.Id));
         }
 
         // --- Registrere -----------------------------------------------------------------
@@ -86,14 +85,14 @@ namespace Hytte.Kjeller.Tester
         [Test]
         public void RegistrertVinErDerNesteGang()
         {
-            string id = Ok(s.RegistrerVinAsync(Eksempel(), new NyeFlasker { antall = 3, plasser = { "svart_1_foran_1", "svart_1_foran_2" }, kjopsdato = "2024-05-17", prisOre = 24990 }));
+            string id = Ok(s.RegistrerVinAsync(Eksempel(), new NyeFlasker { antall = 3, plasser = { "rodvin_1_foran_1", "rodvin_1_foran_2" }, kjopsdato = "2024-05-17", prisOre = 24990 }));
 
             Vinsamling igjen = Apne("Ola");
             Assert.AreEqual("Testvin", igjen.FinnVin(id).navn);
             CollectionAssert.AreEqual(new[] { "Nebbiolo" }, igjen.FinnVin(id).druer);
             Assert.AreEqual(3, igjen.AntallPaHytta(id));
-            Assert.AreEqual(id, igjen.FlaskePa("svart_1_foran_2").vinId);
-            Assert.AreEqual(24990, igjen.FlaskePa("svart_1_foran_2").prisOre);
+            Assert.AreEqual(id, igjen.FlaskePa("rodvin_1_foran_2").vinId);
+            Assert.AreEqual(24990, igjen.FlaskePa("rodvin_1_foran_2").prisOre);
             Assert.AreEqual(1, igjen.UtenPlass.Count);
             Assert.AreEqual("Kari", igjen.Historikk(id)[0].hvem);
         }
@@ -117,9 +116,9 @@ namespace Hytte.Kjeller.Tester
             Feiler(s.RegistrerVinAsync(Eksempel("  "), Nye(1)), "navn");
             Feiler(s.RegistrerVinAsync(Eksempel("A", 2027), Nye(1)), "Årgangen");
             Feiler(s.RegistrerVinAsync(Eksempel(), Nye(0)), "Antallet");
-            Feiler(s.RegistrerVinAsync(Eksempel(), Nye(1, "svart_1_foran_1", "svart_1_foran_2")), "flere plasser");
-            Feiler(s.RegistrerVinAsync(Eksempel(), Nye(2, "svart_1_foran_1", "svart_1_foran_1")), "opptatt");
-            Feiler(s.RegistrerVinAsync(Eksempel(), Nye(1, "svart_9_foran_1")), "finnes ikke");
+            Feiler(s.RegistrerVinAsync(Eksempel(), Nye(1, "rodvin_1_foran_1", "rodvin_1_foran_2")), "flere plasser");
+            Feiler(s.RegistrerVinAsync(Eksempel(), Nye(2, "rodvin_1_foran_1", "rodvin_1_foran_1")), "opptatt");
+            Feiler(s.RegistrerVinAsync(Eksempel(), Nye(1, "rodvin_9_foran_1")), "finnes ikke");
             Feiler(s.RegistrerVinAsync(Eksempel(), new NyeFlasker { kjopsdato = "17.05.2024" }), "Kjøpsdatoen");
             Feiler(s.RegistrerVinAsync(Eksempel(), new NyeFlasker { prisOre = -5 }), "Prisen");
             Assert.AreEqual(0, s.Viner.Count);
@@ -137,7 +136,7 @@ namespace Hytte.Kjeller.Tester
             Ok(s.LeggTilFlaskerAsync(id, Nye(2)));
             Flaske f = s.FlaskerAv(id)[0];
             f.prisOre = 19900;
-            f.plass = "svart_1_foran_1";
+            f.plass = "rodvin_1_foran_1";
             Ok(s.RedigerFlaskeAsync(f));
 
             Vinsamling igjen = Apne("Ola");
@@ -152,16 +151,16 @@ namespace Hytte.Kjeller.Tester
         [Test]
         public void FlaskeFlyttesBareTilLedigPlass()
         {
-            string id = Ok(s.RegistrerVinAsync(Eksempel(), Nye(2, "samsung_1_1", "samsung_1_2")));
-            string f = s.FlaskePa("samsung_1_1").id;
-            Feiler(s.FlyttAsync(f, "samsung_1_2"), "opptatt");
-            Ok(s.FlyttAsync(f, "svart_3_bak_6"));
-            Assert.IsNull(s.FlaskePa("samsung_1_1"));
-            Assert.AreEqual(f, s.FlaskePa("svart_3_bak_6").id);
+            string id = Ok(s.RegistrerVinAsync(Eksempel(), Nye(2, "rodvin_1_foran_1", "rodvin_1_foran_2")));
+            string f = s.FlaskePa("rodvin_1_foran_1").id;
+            Feiler(s.FlyttAsync(f, "rodvin_1_foran_2"), "opptatt");
+            Ok(s.FlyttAsync(f, "rodvin_3_bak_6"));
+            Assert.IsNull(s.FlaskePa("rodvin_1_foran_1"));
+            Assert.AreEqual(f, s.FlaskePa("rodvin_3_bak_6").id);
             Hendelse h = s.Historikk(id)[0];
             Assert.AreEqual(Hendelsestype.FlaskeFlyttet, h.type);
-            Assert.AreEqual("samsung_1_1", h.fraPlass);
-            Assert.AreEqual("svart_3_bak_6", h.tilPlass);
+            Assert.AreEqual("rodvin_1_foran_1", h.fraPlass);
+            Assert.AreEqual("rodvin_3_bak_6", h.tilPlass);
         }
 
         [Test]
@@ -169,31 +168,35 @@ namespace Hytte.Kjeller.Tester
         {
             Ok(s.RegistrerVinAsync(Eksempel(), Nye(2)));
             string bred = s.UtenPlass[0].id, annen = s.UtenPlass[1].id;
-            Feiler(s.FlyttAsync(bred, "svart_1_foran_1", "svart_1_foran_3"), "ved siden av");
-            Ok(s.FlyttAsync(bred, "svart_1_foran_1", "svart_1_foran_2"));
-            Assert.AreEqual(bred, s.FlaskePa("svart_1_foran_2").id);
-            Feiler(s.FlyttAsync(annen, "svart_1_foran_2"), "opptatt");
-            Ok(s.FlyttAsync(bred, "svart_1_foran_2", "svart_1_foran_3"));
-            Ok(s.FlyttAsync(annen, "svart_1_foran_1"));
+            Feiler(s.FlyttAsync(bred, "rodvin_1_foran_1", "rodvin_1_foran_3"), "ved siden av");
+            Ok(s.FlyttAsync(bred, "rodvin_1_foran_1", "rodvin_1_foran_2"));
+            Assert.AreEqual(bred, s.FlaskePa("rodvin_1_foran_2").id);
+            Feiler(s.FlyttAsync(annen, "rodvin_1_foran_2"), "opptatt");
+            Ok(s.FlyttAsync(bred, "rodvin_1_foran_2", "rodvin_1_foran_3"));
+            Ok(s.FlyttAsync(annen, "rodvin_1_foran_1"));
         }
 
         [Test]
         public void OvreLagKreverFulltLagUnder()
         {
-            string id = Ok(s.RegistrerVinAsync(Eksempel(), Nye(5, "samsung_bunn_1", "samsung_bunn_2", "samsung_bunn_3")));
+            string id = Ok(s.RegistrerVinAsync(Eksempel(), Nye(7, "rodvin_7_bak_1", "rodvin_7_bak_2", "rodvin_7_bak_3", "rodvin_7_bak_4", "rodvin_7_bak_5")));
             string f = s.UtenPlass[0].id;
-            Feiler(s.FlyttAsync(f, "samsung_bunn_5"), "Laget under");
-            Feiler(s.FlyttAsync(s.FlaskePa("samsung_bunn_1").id, "samsung_bunn_5"), "Laget under");
+            Feiler(s.FlyttAsync(f, "rodvin_7_bak_7"), "Laget under");
+            Feiler(s.FlyttAsync(s.FlaskePa("rodvin_7_bak_1").id, "rodvin_7_bak_7"), "Laget under");
             Assert.IsFalse(s.LedigePlasser().Any(p => p.Lag == 2));
-            Ok(s.FlyttAsync(f, "samsung_bunn_4"));
-            Ok(s.FlyttAsync(s.UtenPlass[0].id, "samsung_bunn_5"));
-            Assert.AreEqual(5, s.AntallPaHytta(id));
+            Ok(s.FlyttAsync(f, "rodvin_7_bak_6"));
+            Ok(s.FlyttAsync(s.UtenPlass[0].id, "rodvin_7_bak_7"));
+            Assert.AreEqual(7, s.AntallPaHytta(id));
         }
 
         [Test]
         public void BeggeSkapeneKanFylles()
         {
-            Ok(s.RegistrerVinAsync(Eksempel(), Nye(129, Plassregister.Alle.Select(p => p.Id).ToArray())));
+            Vin hvit = Eksempel("Hvit");
+            hvit.type = Vintype.Hvitvin;
+            Ok(s.RegistrerVinAsync(Eksempel(), Nye(96, Plassregister.Alle.Where(p => p.Skap == "rodvin").Select(p => p.Id).ToArray())));
+            Assert.AreEqual(0, s.VelgPlasser(Vintype.Rodvin, 1).Count);
+            Ok(s.RegistrerVinAsync(hvit, Nye(96, s.VelgPlasser(Vintype.Hvitvin, 100).ToArray())));
             Assert.AreEqual(0, s.LedigePlasser().Count);
             Assert.AreEqual(0, Apne("Ola").LedigePlasser().Count);
         }
@@ -201,17 +204,99 @@ namespace Hytte.Kjeller.Tester
         [Test]
         public void FlaskeTasUtOgSettesTilbake()
         {
-            string id = Ok(s.RegistrerVinAsync(Eksempel(), Nye(1, "svart_2_foran_4")));
-            string f = s.FlaskePa("svart_2_foran_4").id;
+            string id = Ok(s.RegistrerVinAsync(Eksempel(), Nye(1, "rodvin_2_foran_4")));
+            string f = s.FlaskePa("rodvin_2_foran_4").id;
             Ok(s.TaUtAsync(f, true, "Julaften"));
             Assert.AreEqual(0, s.AntallPaHytta(id));
-            Assert.IsNull(s.FlaskePa("svart_2_foran_4"));
+            Assert.IsNull(s.FlaskePa("rodvin_2_foran_4"));
             Assert.AreEqual(Flaskestatus.Drukket, s.FinnFlaske(f).status);
             Assert.AreEqual("Julaften", s.Historikk(id)[0].notat);
             Feiler(s.TaUtAsync(f), "allerede");
-            Feiler(s.FlyttAsync(f, "svart_2_foran_4"), "tatt ut");
-            Ok(s.SettTilbakeAsync(f, "svart_2_foran_4"));
+            Feiler(s.FlyttAsync(f, "rodvin_2_foran_4"), "tatt ut");
+            Ok(s.SettTilbakeAsync(f, "rodvin_2_foran_4"));
             Assert.AreEqual(1, Apne("Ola").AntallPaHytta(id));
+        }
+
+        // --- Rødvinsskap og hvitvinsskap -------------------------------------------------
+
+        static Vin Av(Vintype type, string navn)
+        {
+            Vin v = Eksempel(navn);
+            v.type = type;
+            return v;
+        }
+
+        [Test]
+        public void HverVintypeHarSittSkap()
+        {
+            Feiler(s.RegistrerVinAsync(Eksempel(), Nye(1, "svart_1_foran_1")), "Rødvin skal stå i rødvinsskapet");
+            foreach (Vintype t in Enum.GetValues(typeof(Vintype)))
+            {
+                if (t == Vintype.Rodvin) continue;
+                Feiler(s.RegistrerVinAsync(Av(t, t.ToString()), Nye(1, "rodvin_1_foran_1")), "bare for rødvin");
+                Assert.AreEqual("svart_1_foran_1", s.VelgPlasser(t, 1).Single());
+            }
+            Ok(s.RegistrerVinAsync(Av(Vintype.Hvitvin, "Hvit"), Nye(1, "svart_1_foran_1")));
+            Feiler(s.FlyttAsync(s.FlaskePa("svart_1_foran_1").id, "rodvin_1_foran_1"), "bare for rødvin");
+            Feiler(s.FlyttAsync(s.FlaskePa("svart_1_foran_1").id, "samsung_1_1"), "finnes ikke");
+            Assert.AreEqual(0, s.FeilPlassert.Count);
+        }
+
+        [Test]
+        public void FlaskerFraFoerSkapbyttetFlyttesTilRiktigSkap()
+        {
+            // Slik samlingen kan ligge lagret fra da Samsung-skapet sto der: blandet i begge skapene
+            var gammel = new Endringssett();
+            gammel.viner.Add(Av(Vintype.Rodvin, "Rød")); gammel.viner[0].id = "r";
+            gammel.viner.Add(Av(Vintype.Hvitvin, "Hvit")); gammel.viner[1].id = "h";
+            gammel.viner.Add(Av(Vintype.Musserende, "Bobler")); gammel.viner[2].id = "m";
+            void Flasken(string vin, string plass, string ekstra = "") => gammel.flasker.Add(new Flaske { id = "f" + gammel.flasker.Count, vinId = vin, plass = plass, ekstraPlass = ekstra, notater = plass });
+            for (int h = 1; h <= 5; h++) for (int n = 1; n <= 5; n++) Flasken(n % 2 == 0 ? "r" : "h", $"samsung_{h}_{n}");
+            Flasken("m", "samsung_bunn_1", "samsung_bunn_2");
+            Flasken("h", "samsung_bunn_3"); Flasken("h", "samsung_bunn_4"); Flasken("h", "samsung_bunn_5");
+            for (int n = 1; n <= 6; n++) Flasken("r", $"svart_7_foran_{n}");      // rødvin under en hvitvin
+            Flasken("h", "svart_7_foran_7");
+            for (int n = 1; n <= 6; n++) Flasken(n < 4 ? "r" : "h", $"svart_1_foran_{n}");
+            Flasken("r", "svart_2_foran_1", "svart_2_foran_2");
+            Flasken("h", "");
+            new FilVinlager(sti).SkrivAsync(gammel).GetAwaiter().GetResult();
+
+            s = Apne("Kari");
+            int feil = s.FeilPlassert.Count, fremdrift = 0;
+            Assert.AreEqual(39, feil);
+            Feiler(s.FlyttAsync("f0", "svart_1_foran_1"), "opptatt");
+            StringAssert.Contains("Samsung-skapet (fjernet)", s.EksporterCsv());
+            Ok(s.RyddSkapeneAsync(n => fremdrift = n));
+
+            Vinsamling igjen = Apne("Ola");
+            Assert.GreaterOrEqual(fremdrift, feil);
+            Assert.AreEqual(0, igjen.FeilPlassert.Count);
+            Assert.AreEqual(1, igjen.UtenPlass.Count, "Bare den som sto uten plass fra før");
+            Assert.AreEqual(gammel.flasker.Count, igjen.Viner.Sum(v => igjen.AntallPaHytta(v.id)), "Ingen flasker skal forsvinne");
+            List<Flaske> alle = igjen.Viner.SelectMany(v => igjen.FlaskerAv(v.id)).ToList();
+            CollectionAssert.AreEquivalent(new[] { "samsung_bunn_1", "svart_2_foran_1" }, alle.Where(f => f.ekstraPlass != "").Select(f => f.notater), "Brede flasker er fortsatt brede");
+            foreach (Flaske f in alle.Where(f => f.plass != ""))
+                Assert.IsTrue(Plassregister.LagetUnder(f.plass).All(p => igjen.FlaskePa(p.Id) != null), f.plass + " mangler laget under");
+            Assert.AreEqual("svart_1_foran_4", alle.Single(f => f.notater == "svart_1_foran_4").plass, "En flaske som sto riktig, blir stående");
+            Assert.AreEqual("samsung_1_1", igjen.Historikk("h").First(h => h.flaskeId == "f0").fraPlass);
+            int hendelser = igjen.Historikk().Count;
+            Ok(igjen.RyddSkapeneAsync());
+            Assert.AreEqual(hendelser, igjen.Historikk().Count, "Andre gang er det ingenting å gjøre");
+        }
+
+        [Test]
+        public void NyVintypeGirNyttSkapOgFulltSkapGirIngenPlass()
+        {
+            string id = Ok(s.RegistrerVinAsync(Eksempel("Feil type"), Nye(2, "rodvin_1_foran_1", "rodvin_1_foran_2")));
+            Ok(s.RegistrerVinAsync(Av(Vintype.Hvitvin, "Hvit"), Nye(95, s.VelgPlasser(Vintype.Hvitvin, 95).ToArray())));
+            Vin v = s.FinnVin(id);
+            v.type = Vintype.Rose;
+            Ok(s.RedigerVinAsync(v));
+            Assert.AreEqual(2, s.FeilPlassert.Count);
+            Ok(s.RyddSkapeneAsync());
+            Assert.AreEqual(0, s.FeilPlassert.Count);
+            Assert.AreEqual(1, s.UtenPlass.Count);
+            Assert.AreEqual(2, s.AntallPaHytta(id));
         }
 
         // --- Flere brukere og lagring ---------------------------------------------------
@@ -222,10 +307,10 @@ namespace Hytte.Kjeller.Tester
             Ok(s.RegistrerVinAsync(Eksempel(), Nye(2)));
             Vinsamling ola = Apne("Ola");
             string a = s.UtenPlass[0].id, b = s.UtenPlass[1].id;
-            Ok(s.FlyttAsync(a, "samsung_2_2"));
-            Feiler(ola.FlyttAsync(b, "samsung_2_2"), "opptatt");
-            Assert.AreEqual(a, ola.FlaskePa("samsung_2_2").id, "Ola skal se det Kari gjorde");
-            Ok(ola.FlyttAsync(b, "samsung_2_3"));
+            Ok(s.FlyttAsync(a, "rodvin_2_foran_2"));
+            Feiler(ola.FlyttAsync(b, "rodvin_2_foran_2"), "opptatt");
+            Assert.AreEqual(a, ola.FlaskePa("rodvin_2_foran_2").id, "Ola skal se det Kari gjorde");
+            Ok(ola.FlyttAsync(b, "rodvin_2_foran_3"));
         }
 
         [Test]
@@ -285,12 +370,12 @@ namespace Hytte.Kjeller.Tester
             var lager = new TellendeLager(new FilVinlager(sti));
             var v = new Vinsamling(lager, () => "Kari");
             Ok(v.HentAsync());
-            // Alle plassene, med de øverste lagene først i listen
-            string[] plasser = Plassregister.Alle.OrderByDescending(p => p.Lag).Select(p => p.Id).ToArray();
-            string id = Ok(v.RegistrerVinAsync(Eksempel(), Nye(129, plasser)));
-            Assert.AreEqual(129, v.AntallPaHytta(id));
-            Assert.AreEqual(0, v.LedigePlasser().Count);
-            Assert.AreEqual(17, lager.Lagringer);
+            // Hele skapet, med de øverste lagene først i listen
+            string[] plasser = Plassregister.Alle.Where(p => p.Skap == "rodvin").OrderByDescending(p => p.Lag).Select(p => p.Id).ToArray();
+            string id = Ok(v.RegistrerVinAsync(Eksempel(), Nye(96, plasser)));
+            Assert.AreEqual(96, v.AntallPaHytta(id));
+            Assert.IsFalse(v.LedigePlasser().Any(p => p.Skap == "rodvin"));
+            Assert.AreEqual(12, lager.Lagringer);
             Assert.AreEqual(Vinsamling.FlaskerOmGangen, lager.Storste);
         }
 
@@ -307,7 +392,7 @@ namespace Hytte.Kjeller.Tester
             // En feil som kan oppdages på forhånd, stopper alt før noe lagres
             lager.StoppEtter = int.MaxValue;
             int for_ = lager.Lagringer;
-            Feiler(v.LeggTilFlaskerAsync(r.VinId, Nye(20, Enumerable.Repeat("svart_1_foran_1", 12).ToArray())), "opptatt");
+            Feiler(v.LeggTilFlaskerAsync(r.VinId, Nye(20, Enumerable.Repeat("rodvin_1_foran_1", 12).ToArray())), "opptatt");
             Assert.AreEqual(for_, lager.Lagringer);
         }
 
@@ -345,12 +430,12 @@ namespace Hytte.Kjeller.Tester
             List<Vivinovin> l = Vivino.Les(Utf8(Vivinoliste));
             Vin finnes = Samlingsregler.Kopi(l[0].vin);
             finnes.produsent = "";
-            Assert.IsTrue(s.RegistrerVinAsync(finnes, Nye(1, "svart_1_foran_1")).GetAwaiter().GetResult().Ok);
+            Assert.IsTrue(s.RegistrerVinAsync(finnes, Nye(1, "rodvin_1_foran_1")).GetAwaiter().GetResult().Ok);
             Resultat r = Vivinoimport.LeggInnAsync(s, l).GetAwaiter().GetResult();
             Assert.IsTrue(r.Ok, r.Feil);
             Assert.AreEqual(2, s.Viner.Count);
             Assert.AreEqual(2, s.FlaskerAv(s.Viner[0].id).Count);
-            Assert.IsTrue(s.FlaskerAv(s.Viner[1].id)[0].plass.StartsWith("samsung"));
+            Assert.IsTrue(s.FlaskerAv(s.Viner[1].id)[0].plass.StartsWith("svart"));
             Assert.IsTrue(Vivinoimport.LeggInnAsync(s, l).GetAwaiter().GetResult().Ok);
             Assert.AreEqual(3, s.Viner.Sum(v => s.AntallPaHytta(v.id)));
             Assert.AreEqual(0, s.UtenPlass.Count);
@@ -364,7 +449,7 @@ namespace Hytte.Kjeller.Tester
             Resultat r = Vivinoimport.LeggInnAsync(s, new[] { v }).GetAwaiter().GetResult();
             Assert.IsTrue(r.Ok, r.Feil);
             Assert.AreEqual(131, s.AntallPaHytta(s.Viner[0].id));
-            Assert.AreEqual(2, s.UtenPlass.Count);
+            Assert.AreEqual(35, s.UtenPlass.Count, "Rødvin havner aldri i hvitvinsskapet");
         }
 
         /// <summary>Prøver en ekte liste når HYTTE_VIVINO peker på en. Listen er privat, og ligger ikke i prosjektet.</summary>
@@ -378,6 +463,8 @@ namespace Hytte.Kjeller.Tester
             Assert.IsTrue(r.Ok, r.Feil);
             Assert.AreEqual(l.Sum(v => v.flasker.Count), s.Viner.Sum(v => s.AntallPaHytta(v.id)));
             Assert.AreEqual(l.Count, s.Viner.Count);
+            Assert.AreEqual(0, s.FeilPlassert.Count);
+            Assert.AreEqual(0, s.UtenPlass.Count, "Det er plass til hele listen");
             File.WriteAllText(fil + ".ut.csv", s.EksporterCsv());
             File.WriteAllLines(fil + ".stil.txt", s.Viner.Select(v => $"{v.produsent} | {v.navn} | {v.argang} | {Tekster.Navn(v.type)} | {v.land} | {Vinkunnskap.Alle.ToList().IndexOf(Vinkunnskap.Stil(v))}"));
         }
@@ -478,7 +565,7 @@ namespace Hytte.Kjeller.Tester
         [Test]
         public void SikkerhetskopiKanGjenopprettes()
         {
-            string id = Ok(s.RegistrerVinAsync(Eksempel(), Nye(2, "samsung_1_1")));
+            string id = Ok(s.RegistrerVinAsync(Eksempel(), Nye(2, "rodvin_1_foran_1")));
             Ok(s.TaUtAsync(s.UtenPlass[0].id));
             string kopi = s.EksporterJson();
             Feiler(s.GjenopprettAsync(kopi), "ikke tom");
@@ -489,7 +576,7 @@ namespace Hytte.Kjeller.Tester
             Ok(ny.GjenopprettAsync(kopi));
             Assert.AreEqual(1, Apne("Per").AntallPaHytta(id));
             Assert.AreEqual(s.Historikk().Count, ny.Historikk().Count);
-            Ok(ny.TaUtAsync(ny.FlaskePa("samsung_1_1").id));
+            Ok(ny.TaUtAsync(ny.FlaskePa("rodvin_1_foran_1").id));
         }
 
         [Test]
@@ -497,10 +584,10 @@ namespace Hytte.Kjeller.Tester
         {
             Vin v = Eksempel("Navn; med \"tegn\"");
             v.notater = "=1+1";
-            Ok(s.RegistrerVinAsync(v, new NyeFlasker { prisOre = 24990, plasser = { "svart_7_bak_1" } }));
+            Ok(s.RegistrerVinAsync(v, new NyeFlasker { prisOre = 24990, plasser = { "rodvin_7_bak_1" } }));
             string linje = s.EksporterCsv().Split(new[] { "\r\n" }, StringSplitOptions.None)[1];
             StringAssert.StartsWith("\"Navn; med \"\"tegn\"\"\";Testprodusent;2019;Rødvin;", linje);
-            StringAssert.Contains(";Svart skap, hylle 7, bak, plass 1;;249,90;'=1+1;", linje);
+            StringAssert.Contains(";Rødvinsskapet, hylle 7, bak, plass 1;;249,90;'=1+1;", linje);
         }
 
         // --- Søk ------------------------------------------------------------------------

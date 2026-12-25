@@ -76,11 +76,24 @@ Hytte > Lag spillet som nettside lager `Build/Nettside`. Den virker på PC, Mac 
 - Bilder krympes til høyst 900 × 1200 og lagres før vinen som viser til dem. Bilder kan velges på Mac og Windows, ikke på iPhone ennå. HEIC virker bare på Mac.
 - Sikkerhetskopien havner i `Dokumenter/Vinsamling`. Flaskebildene er ikke med.
 
+### Skapene
+Det er to like skap med 96 plasser hver. Samsung-skapet ble fjernet 25.12.2026.
+
+| Skap | Plass i rommet | Id | Vintyper |
+|---|---|---|---|
+| Rødvinsskapet | Til venstre for døra | `rodvin_1_foran_1` | Bare rødvin |
+| Hvitvinsskapet | Til høyre for døra | `svart_1_foran_1` | Alt annet, også musserende, rosé, sterkvin og ukjent type |
+
+- `Vinsamling` avviser en plass i feil skap, så menyen, importen og rommet følger samme regel.
+- Flasker i feil skap, eller i Samsung-skapet, står i `FeilPlassert`. Menyen spør om de skal flyttes, og `RyddSkapeneAsync` gjør det. Det samme skjer når en vin får ny vintype.
+- `samsung_`-plassene finnes fortsatt i `Plassregister.Finn`, for historikken og for flasker som ikke er flyttet ennå.
+- Utgaver av spillet fra før skapbyttet kjenner ikke `rodvin_`-plassene, og kan ikke lagre når de er tatt i bruk. Alle må ha den nye utgaven.
+
 ### Liste fra Vivino
 **Mer → Hent liste fra Vivino** leser kjellerlisten som Vivino eksporterer (XLSX eller CSV). Siden viser hva som blir lagt til før noe lagres.
 
 - Samme vin og årgang blir én vin med flere flasker. Bare flasker som mangler, legges til, så listen kan hentes flere ganger.
-- Hvitt og musserende havner først i Samsung-skapet, resten i det svarte. Når skapene er fulle, registreres flaskene uten fast plass.
+- Rødvin havner i rødvinsskapet, og alt annet i hvitvinsskapet. Er skapet fullt, registreres flaskene uten fast plass.
 - Datoen i listen er når flasken ble lagt inn i Vivino, ikke når den ble kjøpt, så den tas ikke med. Region og drue finnes ikke i listen.
 - Uvanlig flaskestørrelse og notater havner i notatet på flasken. Priser i andre valutaer enn NOK blir også et notat.
 - Vivino skriver é, å og lignende feil i filen. Det rettes når listen leses.

@@ -152,11 +152,11 @@ public class Vinkjeller : MonoBehaviour
 
     async Task LagProveviner()
     {
-        await Prove("Prøvevin rød", Vintype.Rodvin, 2019, "svart_1_foran_1", "svart_1_foran_2", "svart_1_foran_3", "svart_1_bak_1", "svart_1_bak_2", "samsung_1_1");
-        await Prove("Prøvevin hvit", Vintype.Hvitvin, 2022, "samsung_2_1", "samsung_2_2", "samsung_2_3", "svart_4_foran_2", "svart_4_foran_3");
-        await Prove("Prøvevin rosé", Vintype.Rose, 2023, "samsung_3_3", "samsung_3_4", "svart_5_foran_5");
-        await Prove("Prøvevin musserende", Vintype.Musserende, 0, "samsung_bunn_1", "samsung_bunn_2", "svart_2_foran_1");
-        // Den musserende flasken i det svarte skapet er bred og dekker to plasser
+        await Prove("Prøvevin rød", Vintype.Rodvin, 2019, "rodvin_1_foran_1", "rodvin_1_foran_2", "rodvin_1_foran_3", "rodvin_1_bak_1", "rodvin_1_bak_2", "rodvin_4_foran_3");
+        await Prove("Prøvevin hvit", Vintype.Hvitvin, 2022, "svart_1_foran_1", "svart_1_foran_2", "svart_1_foran_3", "svart_4_foran_2", "svart_4_foran_3");
+        await Prove("Prøvevin rosé", Vintype.Rose, 2023, "svart_3_foran_3", "svart_3_foran_4", "svart_5_foran_5");
+        await Prove("Prøvevin musserende", Vintype.Musserende, 0, "svart_7_foran_1", "svart_7_foran_2", "svart_2_foran_1");
+        // Den ene musserende flasken er bred og dekker to plasser
         Flaske bred = Samling.FlaskePa("svart_2_foran_1");
         if (bred != null) await Samling.FlyttAsync(bred.id, "svart_2_foran_1", "svart_2_foran_2");
     }

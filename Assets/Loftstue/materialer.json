@@ -1681,104 +1681,6 @@
    "normal_tekstur": ""
   },
   {
-   "navn": "M_Samsung_borstet_stal",
-   "farge": [
-    0.7412,
-    0.7294,
-    0.7176
-   ],
-   "alfa": 1.0,
-   "ruhet": 0.32,
-   "metall": 1.0,
-   "lys": 0.0,
-   "farge_tekstur": "",
-   "normal_tekstur": ""
-  },
-  {
-   "navn": "M_Samsung_display",
-   "farge": [
-    0.0706,
-    0.902,
-    0.102
-   ],
-   "alfa": 1.0,
-   "ruhet": 0.5,
-   "metall": 0.0,
-   "lys": 1.6,
-   "farge_tekstur": "",
-   "normal_tekstur": ""
-  },
-  {
-   "navn": "M_Samsung_glass",
-   "farge": [
-    0.2275,
-    0.2196,
-    0.2078
-   ],
-   "alfa": 0.22,
-   "ruhet": 0.03,
-   "metall": 0.0,
-   "lys": 0.0,
-   "farge_tekstur": "",
-   "normal_tekstur": ""
-  },
-  {
-   "navn": "M_Samsung_innside",
-   "farge": [
-    0.0314,
-    0.0314,
-    0.0392
-   ],
-   "alfa": 1.0,
-   "ruhet": 0.18,
-   "metall": 0.0,
-   "lys": 0.0,
-   "farge_tekstur": "",
-   "normal_tekstur": ""
-  },
-  {
-   "navn": "M_Samsung_side",
-   "farge": [
-    0.0902,
-    0.0863,
-    0.0902
-   ],
-   "alfa": 1.0,
-   "ruhet": 0.45,
-   "metall": 0.0,
-   "lys": 0.0,
-   "farge_tekstur": "",
-   "normal_tekstur": ""
-  },
-  {
-   "navn": "M_Samsung_svart",
-   "farge": [
-    0.0549,
-    0.0549,
-    0.0627
-   ],
-   "alfa": 1.0,
-   "ruhet": 0.22,
-   "metall": 0.0,
-   "lys": 0.0,
-   "farge_tekstur": "",
-   "normal_tekstur": ""
-  },
-  {
-   "navn": "M_Samsung_tekst",
-   "farge": [
-    0.8667,
-    0.8667,
-    0.8667
-   ],
-   "alfa": 1.0,
-   "ruhet": 0.5,
-   "metall": 0.0,
-   "lys": 0.0,
-   "farge_tekstur": "",
-   "normal_tekstur": ""
-  },
-  {
    "navn": "M_Skinn",
    "farge": [
     0.3529,
@@ -1849,6 +1751,20 @@
    "normal_tekstur": ""
   },
   {
+   "navn": "M_Symboltekst",
+   "farge": [
+    0.8667,
+    0.8667,
+    0.8667
+   ],
+   "alfa": 1.0,
+   "ruhet": 0.5,
+   "metall": 0.0,
+   "lys": 0.0,
+   "farge_tekstur": "",
+   "normal_tekstur": ""
+  },
+  {
    "navn": "M_Terskel_eik",
    "farge": [
     0.5804,
@@ -1858,20 +1774,6 @@
    "alfa": 1.0,
    "ruhet": 0.45,
    "metall": 0.0,
-   "lys": 0.0,
-   "farge_tekstur": "",
-   "normal_tekstur": ""
-  },
-  {
-   "navn": "M_Trad_krom",
-   "farge": [
-    0.8471,
-    0.8392,
-    0.8235
-   ],
-   "alfa": 1.0,
-   "ruhet": 0.16,
-   "metall": 1.0,
    "lys": 0.0,
    "farge_tekstur": "",
    "normal_tekstur": ""

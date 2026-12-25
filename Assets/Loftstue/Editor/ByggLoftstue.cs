@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Hytte.Kjeller;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -174,7 +175,6 @@ public static class ByggLoftstue
         PrefabUtility.SaveAsPrefabAsset(flaske, $"{Prefabs}/Flaske_bordeaux.prefab");
         Object.DestroyImmediate(flaske);
 
-        LagSkap("Vinskap_samsung", "Samsung_dor", "Samsung_kropp", "Samsung_dorblad", -90f);
         LagSkap("Vinskap_svart", "Svart_dor", "Svart_kropp", "Svart_dorblad", -150f);
     }
 
@@ -221,13 +221,19 @@ public static class ByggLoftstue
         }
 
         var kjeller = new GameObject("Vinkjeller").AddComponent<Vinkjeller>();
-        foreach (string navn in new[] { "Vinskap_samsung", "Vinskap_svart" })
+        // Skapene er like. Døra på rødvinsskapet er hengslet ved veggen, og kan ikke åpnes like langt.
+        foreach ((string navn, string id, float dorvinkel) in new[] { ("Vinskap_rodvin", Plassregister.Rodvinsskap, -82f), ("Vinskap_svart", Plassregister.Hvitvinsskap, -150f) })
         {
             Transform anker = Finn(rom.transform, "Anker_" + navn);
-            var skap = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{Prefabs}/{navn}.prefab"));
+            var skap = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{Prefabs}/Vinskap_svart.prefab"));
+            skap.name = navn;
             skap.transform.SetPositionAndRotation(anker.position, anker.rotation);
             var vs = new SerializedObject(skap.GetComponent<Vinskap>());
             vs.FindProperty("kjeller").objectReferenceValue = kjeller;
+            vs.FindProperty("skap").stringValue = id;
+            var dor = new SerializedObject(skap.GetComponent<Skapdor>());
+            dor.FindProperty("apenVinkel").floatValue = dorvinkel;
+            dor.ApplyModifiedPropertiesWithoutUndo();
             vs.ApplyModifiedPropertiesWithoutUndo();
         }
 

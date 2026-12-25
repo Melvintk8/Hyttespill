@@ -184,7 +184,7 @@ public class Vinoversikt : Vinmeny.Side
         r.antall.text = meny.Samling.AntallPaHytta(v.id).ToString();
     }
 
-    /// <summary>Hyllene flaskene står på, for eksempel «Svart skap: hylle 1 og 4».</summary>
+    /// <summary>Hyllene flaskene står på, for eksempel «Rødvinsskapet: hylle 1 og 4».</summary>
     public static string Plasser(List<Flaske> flasker)
     {
         if (flasker.Count == 0) return "Ingen på hytta";
@@ -193,7 +193,7 @@ public class Vinoversikt : Vinmeny.Side
             {
                 List<string> h = g.Select(p => p.Hylle).Distinct().OrderBy(x => x, StringComparer.Ordinal).ToList();
                 string hyller = h.Count == 1 ? h[0] : string.Join(", ", h.Take(h.Count - 1)) + " og " + h.Last();
-                return (g.Key == "samsung" ? "Samsung-skapet: " : "Svart skap: ") + (h[0] == "bunn" ? "" : "hylle ") + hyller;
+                return Plassregister.Skapnavn(g.Key) + ": " + (h[0] == "bunn" ? "" : "hylle ") + hyller;
             }).ToList();
         int uten = flasker.Count(f => f.plass == "");
         if (uten > 0) linjer.Add($"{uten} uten fast plass");

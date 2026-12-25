@@ -26,7 +26,7 @@ public class Vinmeny : MonoBehaviour
     RectTransform innhold, overliggende;
     Text undertittel, melding;
     float meldingTil;
-    bool jobber, skriver;
+    bool jobber, skriver, harSpurt;
     Side na, under;
     Vinoversikt oversikt;
 
@@ -159,6 +159,7 @@ public class Vinmeny : MonoBehaviour
         rot.SetActive(true);
         rot.transform.SetAsLastSibling();
         Bytt(oversikt ??= new Vinoversikt(this));
+        TilbyRydding();
     }
 
     public void Lukk()
@@ -190,7 +191,7 @@ public class Vinmeny : MonoBehaviour
     {
         bool klar = kjeller.Na == Vinkjeller.Modus.Delt || kjeller.Na == Vinkjeller.Modus.Prove;
         if (!klar && ErApen) Skjul();
-        if (!klar) Bilder.Tom();
+        if (!klar) { Bilder.Tom(); harSpurt = false; }
         if (ErApen) return;
         apneknapp.SetActive(klar);
         spiller.enabled = hand.enabled = klar;
@@ -252,7 +253,14 @@ public class Vinmeny : MonoBehaviour
 
     void SamlingEndret()
     {
-        if (!ErApen) return;
+        if (!ErApen)
+        {
+            // Flasker i feil skap vises ikke riktig i rommet, så menyen åpnes og spør, én gang per innlogging
+            if (harSpurt || !apneknapp.activeSelf || kjeller.FlaskeIHanden != "" || Samling.FeilPlassert.Count == 0) return;
+            harSpurt = true;
+            Apne();
+            return;
+        }
         List<Vin> viner = Samling.Viner;
         int flasker = viner.Sum(v => Samling.AntallPaHytta(v.id)), sorter = viner.Count(v => Samling.AntallPaHytta(v.id) > 0);
         undertittel.text = $"{flasker} {(flasker == 1 ? "flaske" : "flasker")}, {sorter} {(sorter == 1 ? "vin" : "viner")}" +
@@ -335,9 +343,25 @@ public class Vinmeny : MonoBehaviour
             ("Lagre sikkerhetskopi", Sikkerhetskopier),
             (prove ? "Logg inn på den ekte samlingen" : "Logg ut", kjeller.LoggUt)
         };
+        if (Samling.FeilPlassert.Count > 0) valg.Insert(0, ("Flytt flasker til riktig skap", TilbyRydding));
         if (!Bildefil.KanVelge) valg.RemoveAll(v => v.Item2 == HentVivino || v.Item2 == HentBilder);
         if (!Application.isMobilePlatform && !Application.isEditor && !Nettleser.Aktiv) valg.Add(("Avslutt spillet", Application.Quit));
         Velg("Mer", prove ? "Du ser på oppdiktede prøveviner." : $"Logget inn som {kjeller.Innlogging.Navn} ({kjeller.Innlogging.Epost}).", valg.ToArray());
+    }
+
+    /// <summary>Spør om flasker i feil skap skal flyttes. Gjør ingenting når alle står riktig.</summary>
+    public void TilbyRydding()
+    {
+        int antall = Samling.FeilPlassert.Count;
+        if (antall == 0) return;
+        int uten = Samling.UtenPlass.Count;
+        Velg("Flytt flasker til riktig skap?", $"{antall} {(antall == 1 ? "flaske er" : "flasker er")} registrert i feil skap. Rødvin flyttes til rødvinsskapet, og resten til hvitvinsskapet.",
+            ("Flytt", () => Kjor(() => Samling.RyddSkapeneAsync(n => Meld($"Flytter flasker: {n} er ferdig …", 30f)), "Flaskene er flyttet.", _ =>
+            {
+                int nye = Samling.UtenPlass.Count - uten;
+                if (nye > 0) Meld($"Flaskene er flyttet, men {nye} fikk ikke plass. De står uten fast plass.", 12f);
+            })),
+            ("Senere", null));
     }
 
     async void HentVivino()

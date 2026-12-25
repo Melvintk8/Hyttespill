@@ -100,6 +100,42 @@ namespace Hytte.Kjeller
             return Plassregister.Alle.Where(p => !opptatt.Contains(p.Id) && LagetUnderErFullt(p.Id, opptatt)).ToList();
         }
 
+        /// <summary>Flasker som står i feil skap for vintypen, eller i et skap som er fjernet.</summary>
+        public List<Flaske> FeilPlassert => data.flasker.Where(ErFeilPlassert).Select(Samlingsregler.Kopi).ToList();
+
+        bool ErFeilPlassert(Flaske f) => f.plass != "" && !Plassregister.Passer(Plassregister.Finn(f.plass), TypeTil(f.vinId));
+
+        Vintype TypeTil(string vinId) => data.viner.Find(v => v.id == vinId)?.type ?? Vintype.Ukjent;
+
+        /// <summary>Ledige plasser til nye flasker av typen. Færre plasser enn flasker når skapet er fullt.</summary>
+        public List<string> VelgPlasser(Vintype type, int antall)
+        {
+            HashSet<string> opptatt = Opptatt(data);
+            var valgt = new List<string>();
+            while (valgt.Count < antall)
+            {
+                string p = NesteLedige(type, false, opptatt).plass;
+                if (p == "") break;
+                valgt.Add(p);
+            }
+            return valgt;
+        }
+
+        /// <summary>Første ledige plass i skapet for typen, merket som opptatt. Tom når det ikke er noen.</summary>
+        static (string plass, string ekstra) NesteLedige(Vintype type, bool bred, HashSet<string> opptatt)
+        {
+            foreach (Plass p in Plassregister.Alle)
+            {
+                if (!Plassregister.Passer(p, type) || opptatt.Contains(p.Id) || !LagetUnderErFullt(p.Id, opptatt)) continue;
+                string nabo = bred ? Plassregister.Naboer(p.Id).Select(n => n.Id).FirstOrDefault(n => !opptatt.Contains(n)) : "";
+                if (nabo == null) continue;
+                opptatt.Add(p.Id);
+                if (bred) opptatt.Add(nabo);
+                return (p.Id, nabo);
+            }
+            return ("", "");
+        }
+
         /// <summary>Viner med samme navn og årgang. Ulik produsent teller bare når begge har oppgitt en.</summary>
         public List<Vin> FinnDuplikater(Vin vin)
         {
@@ -142,7 +178,7 @@ namespace Hytte.Kjeller
         /// </summary>
         public async Task<Resultat> RegistrerVinAsync(Vin vin, NyeFlasker flasker, bool tillatDuplikat = false)
         {
-            string stopp = SjekkNye(flasker);
+            string stopp = SjekkNye(flasker, vin.type);
             if (stopp != null) return Resultat.Feilet(stopp);
             List<NyeFlasker> deler = Del(flasker);
             Resultat r = await EndreAsync(e =>
@@ -157,7 +193,7 @@ namespace Hytte.Kjeller
 
                 e.viner.Add(ny);
                 Logg(e, Hendelsestype.VinRegistrert, ny.id);
-                feil = LagFlasker(e, ny.id, deler[0]);
+                feil = LagFlasker(e, ny.id, ny.type, deler[0]);
                 return feil == null ? Resultat.Bra(ny.id) : Resultat.Feilet(feil);
             });
             return r.Ok ? await LagreRestenAsync(r.VinId, deler, flasker.antall) : r;
@@ -165,7 +201,7 @@ namespace Hytte.Kjeller
 
         public async Task<Resultat> LeggTilFlaskerAsync(string vinId, NyeFlasker flasker)
         {
-            string stopp = SjekkNye(flasker);
+            string stopp = SjekkNye(flasker, TypeTil(vinId));
             if (stopp != null) return Resultat.Feilet(stopp);
             List<NyeFlasker> deler = Del(flasker);
             Resultat r = await LeggTilDelAsync(vinId, deler[0]);
@@ -200,11 +236,11 @@ namespace Hytte.Kjeller
         }
 
         /// <summary>Sjekker hele registreringen før noe lagres.</summary>
-        string SjekkNye(NyeFlasker n)
+        string SjekkNye(NyeFlasker n, Vintype type)
         {
             if (n.antall < 1 || n.antall > Plassregister.Alle.Count) return $"Antallet må være mellom 1 og {Plassregister.Alle.Count}.";
             if (n.plasser.Count > n.antall) return "Det er valgt flere plasser enn flasker.";
-            return SjekkKjop(n.kjopsdato, n.prisOre) ?? SjekkPlassering(n.plasser.Select((p, i) => new Flaske { id = "ny" + i, plass = p ?? "" }).ToList());
+            return SjekkKjop(n.kjopsdato, n.prisOre) ?? SjekkPlassering(n.plasser.Select((p, i) => new Flaske { id = "ny" + i, plass = p ?? "" }).ToList(), type);
         }
 
         Task<Resultat> LeggTilDelAsync(string vinId, NyeFlasker flasker)
@@ -212,7 +248,7 @@ namespace Hytte.Kjeller
             return EndreAsync(e =>
             {
                 if (!data.viner.Exists(v => v.id == vinId)) return Resultat.Feilet("Fant ikke vinen.");
-                string feil = LagFlasker(e, vinId, flasker);
+                string feil = LagFlasker(e, vinId, TypeTil(vinId), flasker);
                 return feil == null ? Resultat.Bra(vinId) : Resultat.Feilet(feil);
             });
         }
@@ -264,6 +300,48 @@ namespace Hytte.Kjeller
                 if (f.status != Flaskestatus.PaHytta) return Resultat.Feilet("Flasken er tatt ut. Sett den tilbake først.");
                 return Plasser(e, f, plass, ekstraPlass, Hendelsestype.FlaskeFlyttet);
             });
+        }
+
+        /// <summary>
+        /// Flytter alle flasker som står i feil skap, til ledige plasser i det riktige. Er det fullt, blir de stående uten
+        /// fast plass. Lagres i flere omganger. Stopper det underveis, er det som er lagret, riktig, og resten kan flyttes senere.
+        /// </summary>
+        /// <param name="fremdrift">Får antall flasker som er flyttet så langt.</param>
+        public async Task<Resultat> RyddSkapeneAsync(Action<int> fremdrift = null)
+        {
+            int flyttet = 0;
+            while (SkalRyddes().Count > 0)
+            {
+                int antall = 0;
+                Resultat r = await EndreAsync(e =>
+                {
+                    List<Flaske> del = SkalRyddes().Take(FlaskerOmGangen).ToList();
+                    if (del.Count == 0) return Resultat.Feilet("Noen andre har flyttet flaskene.");
+                    HashSet<string> opptatt = Opptatt(data, new HashSet<string>(del.Select(f => f.id)));
+                    foreach (Flaske f in del)
+                    {
+                        string fra = f.plass;
+                        (f.plass, f.ekstraPlass) = NesteLedige(TypeTil(f.vinId), f.ekstraPlass != "", opptatt);
+                        e.flasker.Add(f);
+                        Logg(e, Hendelsestype.FlaskeFlyttet, f.vinId, f.id, fra, f.plass);
+                    }
+                    antall = del.Count;
+                    return Resultat.Bra("");
+                });
+                if (!r.Ok) return SkalRyddes().Count == 0 ? Resultat.Bra("") : Resultat.Feilet($"Stoppet etter {flyttet} flasker. {r.Feil}");
+                flyttet += antall;
+                fremdrift?.Invoke(flyttet);
+            }
+            return Resultat.Bra("");
+        }
+
+        /// <summary>Rødvin først, så det blir plass til de andre. Til slutt flasker som mistet laget de lå på.</summary>
+        List<Flaske> SkalRyddes()
+        {
+            List<Flaske> feil = FeilPlassert.OrderBy(f => TypeTil(f.vinId) != Vintype.Rodvin).ThenBy(f => f.vinId, StringComparer.Ordinal).ToList();
+            if (feil.Count > 0) return feil;
+            HashSet<string> opptatt = Opptatt(data);
+            return data.flasker.Where(f => f.plass != "" && !LagetUnderErFullt(f.plass, opptatt)).Select(Samlingsregler.Kopi).ToList();
         }
 
         /// <summary>Tar flasken ut av samlingen. Den beholdes i historikken og kan settes tilbake.</summary>
@@ -354,14 +432,14 @@ namespace Hytte.Kjeller
             string fra = f.plass;
             f.plass = plass ?? "";
             f.ekstraPlass = ekstraPlass ?? "";
-            string feil = SjekkPlassering(new List<Flaske> { f });
+            string feil = SjekkPlassering(new List<Flaske> { f }, TypeTil(f.vinId));
             if (feil != null) return Resultat.Feilet(feil);
             e.flasker.Add(f);
             Logg(e, type, f.vinId, f.id, fra, f.plass);
             return Resultat.Bra(f.vinId);
         }
 
-        string LagFlasker(Endringssett e, string vinId, NyeFlasker n)
+        string LagFlasker(Endringssett e, string vinId, Vintype type, NyeFlasker n)
         {
             var nye = new List<Flaske>();
             for (int i = 0; i < n.antall; i++)
@@ -372,7 +450,7 @@ namespace Hytte.Kjeller
                     kjopsdato = n.kjopsdato ?? "", prisOre = n.prisOre, notater = (n.notater ?? "").Trim()
                 });
             }
-            string feil = SjekkPlassering(nye);
+            string feil = SjekkPlassering(nye, type);
             if (feil != null) return feil;
             foreach (Flaske f in nye)
             {
@@ -382,8 +460,8 @@ namespace Hytte.Kjeller
             return null;
         }
 
-        /// <summary>Sjekker flaskene som får ny plass, mot hvordan skapene blir når alle er satt inn.</summary>
-        string SjekkPlassering(List<Flaske> flyttet)
+        /// <summary>Sjekker flasker av samme type som får ny plass, mot hvordan skapene blir når alle er satt inn.</summary>
+        string SjekkPlassering(List<Flaske> flyttet, Vintype type)
         {
             var ider = new HashSet<string>(flyttet.Select(f => f.id));
             HashSet<string> opptatt = Opptatt(data, ider);
@@ -394,7 +472,8 @@ namespace Hytte.Kjeller
                 {
                     if (p == "") continue;
                     Plass plass = Plassregister.Finn(p);
-                    if (plass == null) return "Plassen finnes ikke.";
+                    if (plass == null || plass.Skap == Plassregister.FjernetSkap) return "Plassen finnes ikke.";
+                    if (!Plassregister.Passer(plass, type)) return Plassregister.FeilSkap(type);
                     if (!opptatt.Add(p)) return $"{plass.Visningsnavn} er opptatt.";
                 }
                 if (f.ekstraPlass != "" && !Plassregister.ErNaboer(f.plass, f.ekstraPlass)) return "En bred flaske må ha to plasser ved siden av hverandre.";

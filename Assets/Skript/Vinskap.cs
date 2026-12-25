@@ -9,20 +9,25 @@ using UnityEngine;
 [RequireComponent(typeof(Skapdor))]
 public class Vinskap : MonoBehaviour
 {
+    [Tooltip("Skapet i Plassregister. Modellen er den samme for begge, med plasser som heter Plass_svart_ og så videre.")]
+    [SerializeField] string skap = Plassregister.Hvitvinsskap;
     [SerializeField] Vinkjeller kjeller;
     [SerializeField] Flaskevisning flaskePrefab;
+
+    const string Modellprefiks = Plassregister.Objektprefiks + Plassregister.Hvitvinsskap;
 
     readonly Dictionary<string, Transform> plasser = new Dictionary<string, Transform>();
     readonly Dictionary<string, Flaskevisning> flasker = new Dictionary<string, Flaskevisning>();
 
     public Skapdor Dor { get; private set; }
+    public string Skap => skap;
 
     void Awake()
     {
         Dor = GetComponent<Skapdor>();
         foreach (Transform t in GetComponentsInChildren<Transform>(true))
-            if (t.name.StartsWith(Plassregister.Objektprefiks))
-                plasser.Add(t.name.Substring(Plassregister.Objektprefiks.Length), t);
+            if (t.name.StartsWith(Modellprefiks))
+                plasser.Add(skap + t.name.Substring(Modellprefiks.Length), t);
     }
 
     void OnEnable()
@@ -54,7 +59,7 @@ public class Vinskap : MonoBehaviour
         {
             Transform t = Plass(id);
             if (t == null) continue;
-            Vector3 til = Siktepunkt(id, t, blikk.origin) - blikk.origin;
+            Vector3 til = Siktepunkt(t, blikk.origin) - blikk.origin;
             float langs = Vector3.Dot(til, blikk.direction);
             if (langs < 0f || langs > rekkevidde) continue;
             float d = (til - blikk.direction * langs).magnitude;
@@ -65,11 +70,10 @@ public class Vinskap : MonoBehaviour
         return valgt != null;
     }
 
-    /// <summary>Enden av flasken som vender mot spilleren. I bunnrommet ligger flaskene på tvers, og da brukes midten.</summary>
-    static Vector3 Siktepunkt(string id, Transform t, Vector3 fra)
+    /// <summary>Enden av flasken som vender mot spilleren.</summary>
+    static Vector3 Siktepunkt(Transform t, Vector3 fra)
     {
         Vector3 bunn = t.position, topp = t.position - t.forward * Flaskevisning.Lengde;
-        if (Plassregister.Finn(id).Hylle == "bunn") return (bunn + topp) / 2f;
         return (bunn - fra).sqrMagnitude < (topp - fra).sqrMagnitude ? bunn : topp;
     }
 

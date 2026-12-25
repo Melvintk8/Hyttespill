@@ -47,6 +47,10 @@ for m in bpy.data.materials:
 json.dump(dict(materialer=mats), open(os.path.join(OUT, 'materialer.json'), 'w'), indent=1, ensure_ascii=False)
 
 # --- Gjør alt til rene mesh ------------------------------------------------------------------
+# Rødvinsskapet er likt det svarte, så Unity trenger bare å vite hvor det står
+rodvin = D['Vinskap_rodvin'].matrix_world.copy()
+for o in [D['Vinskap_rodvin']] + list(D['Vinskap_rodvin'].children_recursive):
+    D.remove(o, do_unlink=True)
 bottle = bpy.data.meshes['Flaske_bordeaux'].copy()
 for o in [o for o in D if o.name.startswith('Eksempelflaske_')]:
     D.remove(o, do_unlink=True)
@@ -108,13 +112,13 @@ def empty(name, m, coll=scene.collection):
     return o
 
 
-room = []
+room = [empty('Anker_Vinskap_rodvin', rodvin)]
 # Dørbladene beholder origo i hengselen
 for tag in ('vinskap', 'motsatt'):
     leaf = D['Dorblad_' + tag]
     room.append(join([leaf] + list(leaf.children), leaf.name, leaf))
 used = {o.name for o in room}
-cab = ('Vinskap_samsung', 'Vinskap_svart')
+cab = ('Vinskap_svart', 'Vinskap_rodvin')
 for cname, obs in groups.items():
     if cname in cab or cname == 'Eksempelflasker':
         continue
@@ -127,7 +131,7 @@ for cname, obs in groups.items():
     room.append(join(obs, cname + '_mesh'))
 
 pieces = {}
-for root, door, pre in (('Vinskap_samsung', 'Samsung_dor', 'Samsung'), ('Vinskap_svart', 'Svart_dor', 'Svart')):
+for root, door, pre in (('Vinskap_svart', 'Svart_dor', 'Svart'),):
     R, H = D[root], D[door]
     room.append(empty('Anker_' + root, R.matrix_world.copy()))
     R.matrix_world = Matrix()

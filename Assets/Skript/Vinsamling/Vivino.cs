@@ -226,7 +226,7 @@ namespace Hytte.Kjeller
                 foreach (var like in v.flasker.Skip(linje.harFraFor).GroupBy(f => f))
                 {
                     int antall = like.Count();
-                    var nye = new NyeFlasker { antall = antall, plasser = VelgPlasser(samling, v.vin.type, antall), prisOre = like.Key.prisOre, notater = like.Key.notat };
+                    var nye = new NyeFlasker { antall = antall, plasser = samling.VelgPlasser((linje.finnes ?? v.vin).type, antall), prisOre = like.Key.prisOre, notater = like.Key.notat };
                     Resultat r = vinId == null ? await samling.RegistrerVinAsync(v.vin, nye) : await samling.LeggTilFlaskerAsync(vinId, nye);
                     if (!r.Ok) return Resultat.Feilet($"Stoppet etter {lagret} flasker, ved {v.vin.navn}. Det som er lagret, er riktig. Trykk på knappen igjen for å fortsette. {r.Feil}");
                     vinId = r.VinId;
@@ -235,23 +235,6 @@ namespace Hytte.Kjeller
                 }
             }
             return Resultat.Bra("");
-        }
-
-        /// <summary>Hvitt og musserende havner helst i Samsung-skapet, resten i det svarte. Færre plasser enn flasker når skapene er fulle.</summary>
-        public static List<string> VelgPlasser(Vinsamling samling, Vintype type, int antall)
-        {
-            string forst = type == Vintype.Hvitvin || type == Vintype.Musserende || type == Vintype.Rose || type == Vintype.Oransjevin ? "samsung" : "svart";
-            List<Plass> rekkefolge = Plassregister.Alle.OrderBy(p => p.Skap == forst ? 0 : 1).ToList();
-            var opptatt = new HashSet<string>(Plassregister.Alle.Where(p => samling.FlaskePa(p.Id) != null).Select(p => p.Id));
-            var valgt = new List<string>();
-            while (valgt.Count < antall)
-            {
-                Plass p = rekkefolge.Find(x => !opptatt.Contains(x.Id) && Plassregister.LagetUnder(x.Id).All(u => opptatt.Contains(u.Id)));
-                if (p == null) break;
-                opptatt.Add(p.Id);
-                valgt.Add(p.Id);
-            }
-            return valgt;
         }
     }
 }

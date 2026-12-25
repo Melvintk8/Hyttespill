@@ -94,6 +94,10 @@ Sett fra ytterdøra og innover. Ikke i målestokk.
 
 ## 3. Vinskapene
 
+**Endret 2026-12-25:** Samsung-skapet er fjernet. I samme hjørne står det nå et skap til, likt det svarte. Venstre skap er for rødvin, høyre for hvitvin. Alt om Samsung-skapet under og i steg 3 er historikk.
+- Det nye skapet er plassert speilvendt av det gamle svarte, like langt fra dørveggen. Det finnes ingen bilder av det ennå, så plasseringen må kontrolleres.
+- Døra er hengslet på samme side som på det andre skapet. Her er det mot dørveggen, så den åpnes 82 grader.
+
 | | Svart skap | Samsung |
 |---|---|---|
 | Plassering | Høyre hjørne ved døra | Venstre hjørne ved døra |
@@ -197,7 +201,7 @@ Steg 5: Møbler og pynt bygges av `Blender/scripts/build_mobler.py`, som kalles 
 Steg 6: Loftstua i Unity, scenen `Assets/Scenes/Loftstue.unity`.
 - Rekkefølge når noe endres i Blender: `build_loftstue_rom.py`, så `eksporter_unity.py`, så menyen Hytte > Bygg loftstua på nytt, så Hytte > Bak lyset i loftstua. Scenen overskrives, så endringer gjort for hånd i den går tapt.
 - `Assets/Skript/Forsteperson.cs` og `Hand.cs` ligger på Spiller, `Assets/Skript/Skapdor.cs` på hvert vinskap. Byggeskriptet kobler feltene i Inspector.
-- Prefabs: `Vinskap_samsung`, `Vinskap_svart` og `Flaske_bordeaux` i `Assets/Loftstue/Prefabs`. En flaske plasseres riktig som barn av et `Plass_`-objekt med lokal posisjon og rotasjon lik null.
-- Flaskene i skapene kommer fra vinsamlingen, se `docs/vinsamling.md`. Alle 129 plasser er prøvd med flaske i Unity.
+- Prefabs: `Vinskap_svart`, som brukes til begge skapene, og `Flaske_bordeaux` i `Assets/Loftstue/Prefabs`. En flaske plasseres riktig som barn av et `Plass_`-objekt med lokal posisjon og rotasjon lik null.
+- Flaskene i skapene kommer fra vinsamlingen, se `docs/vinsamling.md`. Skapene har 96 plasser hver.
 - Lys: tre takspotter (Mixed, 5600 K, styrke 5) med beregnet indirekte lys. Styrke og farge er justert på øyemål mot bildene.
 - `Sperre_trapp_midlertidig` er en usynlig vegg foran trappeåpningen. Den fjernes når trappa bygges. Romdørene kan ikke åpnes, siden rommene bak ikke finnes.

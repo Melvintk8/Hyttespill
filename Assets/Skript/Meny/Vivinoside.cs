@@ -38,12 +38,14 @@ public class Vivinoside : Vinmeny.Side
     public override void Oppdater()
     {
         List<Importlinje> plan = Vivinoimport.Plan(meny.Samling, liste);
-        int nye = plan.Sum(l => l.Nye), ledige = Plassregister.Alle.Count(p => meny.Samling.FlaskePa(p.Id) == null);
+        int nye = plan.Sum(l => l.Nye);
+        int uten = plan.GroupBy(l => Plassregister.SkapFor((l.finnes ?? l.fra.vin).type))
+            .Sum(g => Mathf.Max(0, g.Sum(l => l.Nye) - Plassregister.Alle.Count(p => p.Skap == g.Key && meny.Samling.FlaskePa(p.Id) == null)));
         var med = new HashSet<string>(plan.Where(l => l.finnes != null).Select(l => l.finnes.id));
         List<Vin> andre = meny.Samling.Viner.Where(v => !med.Contains(v.id) && meny.Samling.AntallPaHytta(v.id) > 0).ToList();
 
-        string tekst = nye == 0 ? "Alle flaskene i listen er allerede registrert." : $"{nye} flasker blir lagt til. De får ledige plasser i skapene, og kan flyttes senere.";
-        if (nye > ledige) tekst += $" Skapene har {ledige} ledige plasser, så {nye - ledige} flasker blir stående uten fast plass.";
+        string tekst = nye == 0 ? "Alle flaskene i listen er allerede registrert." : $"{nye} flasker blir lagt til. Rødvin får plass i rødvinsskapet og resten i hvitvinsskapet. De kan flyttes senere.";
+        if (uten > 0) tekst += $" Det er ikke plass til alle, så {uten} flasker blir stående uten fast plass.";
         if (andre.Count > 0) tekst += $" Dere har også {andre.Count} {(andre.Count == 1 ? "vin" : "viner")} som ikke står i listen. De står nederst, og blir ikke endret.";
         oppsummering.text = tekst;
         knapp.gameObject.SetActive(nye > 0);

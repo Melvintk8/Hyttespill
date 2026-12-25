@@ -124,7 +124,17 @@ public class Vinskjema : Vinmeny.Side
     void VelgType()
     {
         Vintype[] typer = ((Vintype[])Enum.GetValues(typeof(Vintype))).OrderBy(t => t == Vintype.Ukjent).ToArray();
-        meny.Velg("Type", "", typer.Select(t => (Tekster.Navn(t), (Action)(() => { type = t; VisType(); }))).ToArray());
+        meny.Velg("Type", "", typer.Select(t => (Tekster.Navn(t), (Action)(() => BrukType(t)))).ToArray());
+    }
+
+    void BrukType(Vintype t)
+    {
+        type = t;
+        VisType();
+        if (!medFlasker) return;
+        // Rødvin og andre viner har hvert sitt skap
+        plasser = plasser.Where(p => Plassregister.Passer(Plassregister.Finn(p), type)).ToList();
+        VisPlasser();
     }
 
     void VisType()
@@ -143,7 +153,7 @@ public class Vinskjema : Vinmeny.Side
             meny.Meld("Skriv inn antall flasker først.");
             return;
         }
-        meny.VisOver(new Plassvelger(meny, "Hvor skal flaskene stå?", Antall, plasser, null, (valgt, _) =>
+        meny.VisOver(new Plassvelger(meny, "Hvor skal flaskene stå?", type, Antall, plasser, null, (valgt, _) =>
         {
             plasser = valgt;
             VisPlasser();
@@ -233,7 +243,11 @@ public class Vinskjema : Vinmeny.Side
         }
 
         meny.Kjor(() => LagreAsync(ny, flasker, tillatDuplikat), nyVin ? "Vinen er lagt til." : "Lagret.",
-            r => meny.Bytt(new Vindetaljer(meny, r.VinId)), Mislyktes(flasker));
+            r =>
+            {
+                meny.Bytt(new Vindetaljer(meny, r.VinId));
+                meny.TilbyRydding();        // en ny vintype kan høre til i det andre skapet
+            }, Mislyktes(flasker));
     }
 
     async Task<Resultat> LagreAsync(Vin ny, NyeFlasker flasker, bool tillatDuplikat)
