@@ -25,6 +25,7 @@ Koden ligger i `Assets/Skript/Vinsamling`, navnerom `Hytte.Kjeller`. Skriptene u
 | `FilVinlager.cs` | Lagring i en fil på maskinen. Brukes av prøvevinene |
 | `Sikkerhetskopi.cs` | JSON som kan leses inn igjen, og CSV til regneark |
 | `Vinkunnskap.cs` | Generell kunnskap om 15 vinstiler: smak, servering, lagring og mat |
+| `Vinopplysninger.cs` | Det kildene sier om hver enkelt vin: druer, område, smak, mat, servering, drikkevindu og lenke til kilden |
 | `Sok.cs` | Søk, filter og sortering |
 
 ## I spillet
@@ -108,6 +109,10 @@ Det er to like skap med 96 plasser hver. Samsung-skapet ble fjernet 25.12.2026.
 - Stilen finnes ut fra vintype og drue. Den første drua i listen teller mest. Mangler en kjent drue, brukes region og navn, ellers generelle råd for typen.
 - Uten vintype gis ingen råd. Matsiden sier fra om hvor mange viner det gjelder.
 - Alt i `Vinkunnskap.cs` er generelle råd, ikke opplysninger om en bestemt flaske. De lagres ikke i databasen. Nye druer og regioner legges til i listene der, med små bokstaver uten aksenter.
+- `Vinopplysninger.cs` går foran `Vinkunnskap.cs`. Generelle råd vises bare for felt kildene ikke dekker, og er merket. Det familien har fylt ut selv, går foran begge.
+- En vin finnes når alle ordene i `nokkel` står i produsent og navn, og typen stemmer. Er årgangen en annen, vises et forbehold, og drikkevinduet utelates.
+- Nye viner er ikke slått opp. Legg til en `Vinopplysning` med kilde for å gi dem egne opplysninger. Felt uten dekning i en kilde skal stå tomme. `EkteListeHarOpplysninger` sjekker mot Vivino-listen når `HYTTE_VIVINO` er satt.
+- Opplysningene følger med spillet, og lagres ikke i databasen.
 - Kunnskapen ligger i kode og ikke i ScriptableObjects, så reglene kan testes uten en scene.
 
 ## Firebase

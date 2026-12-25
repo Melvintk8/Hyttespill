@@ -68,7 +68,7 @@ public class Vinmat : Vinmeny.Side
         navn.resizeTextMaxSize = 32;
         navn.verticalOverflow = VerticalWrapMode.Truncate;
         Ui.Skrift(midt, f.match.hvorfor, Ui.Liten, Ui.Lys);
-        Ui.Skrift(midt, $"{f.stil.navn}, serveres {f.stil.temperatur}", Ui.Liten, Ui.Dempet);
+        Ui.Skrift(midt, $"{f.stil.navn}, serveres {f.temperatur}", Ui.Liten, Ui.Dempet);
 
         RectTransform hoyre = Ui.Kolonne(Ui.Mal(Ui.Ny("Plass", b.transform), 0f, -1f, 2f), 6f, 0, 0, TextAnchor.MiddleLeft);
         Ui.Skrift(hoyre, f.match.poeng == 3 ? "Passer svært godt" : "Passer godt", Ui.Vanlig, f.match.poeng == 3 ? Ui.Gull : Ui.Lys);

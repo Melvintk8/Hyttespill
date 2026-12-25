@@ -53,8 +53,9 @@ public class Vindetaljer : Vinmeny.Side
         Ui.Kolonne(kort, 10f, 28, 20);
         Opplysning(kort.transform, "Type", Tekster.Navn(v.type));
         Opplysning(kort.transform, "Årgang", v.argang == 0 ? "" : v.argang.ToString());
-        Opplysning(kort.transform, "Land og region", Vinmeny.Slatt(v.region, v.land));
-        Opplysning(kort.transform, "Druer", string.Join(", ", v.druer));
+        Vinopplysning slatt = Vinopplysninger.Finn(v);         // fyller ut det familien ikke har skrevet selv
+        Opplysning(kort.transform, "Land og region", Vinmeny.Slatt(v.region != "" || slatt == null ? v.region : slatt.omrade, v.land));
+        Opplysning(kort.transform, "Druer", v.druer.Count > 0 || slatt == null ? string.Join(", ", v.druer) : slatt.druer);
         Opplysning(kort.transform, "På hytta", flasker.Count == 1 ? "1 flaske" : flasker.Count + " flasker");
         if (v.notater != "") Opplysning(kort.transform, "Notater", v.notater);
 
@@ -82,11 +83,27 @@ public class Vindetaljer : Vinmeny.Side
         foreach (Hendelse h in historikk.Take(12)) Vinhistorikk.Linje(innhold, h, null);
     }
 
-    /// <summary>Generell kunnskap om stilen, tydelig skilt fra det familien har registrert.</summary>
+    /// <summary>Det kildene sier om akkurat denne vinen, og generelle råd bare der de ikke sier noe.</summary>
     void VisKunnskap(Vin v)
     {
-        Overskrift("Mat og servering");
+        Vinopplysning o = Vinopplysninger.Finn(v);
         Vinstil s = Vinkunnskap.Stil(v);
+        if (o != null)
+        {
+            Overskrift("Om denne vinen");
+            Image om = Ui.Boks("Opplysninger", innhold, Ui.Flate);
+            Ui.Kolonne(om, 10f, 28, 20);
+            foreach (var r in Opplysninger(v, o)) Opplysning(om.transform, r.navn, r.verdi);
+            string forbehold = Vinopplysninger.Forbehold(v, o);
+            if (forbehold != "") Ui.Skrift(om.transform, forbehold, Ui.Liten, Ui.Dempet);
+            RectTransform kilder = Ui.Rad(Ui.Ny("Kilder", om.transform), 12f, 0, 0, TextAnchor.MiddleLeft);
+            Ui.Mal(Ui.Skrift(kilder, "Kilder", Ui.Vanlig, Ui.Dempet, TextAnchor.MiddleLeft), 260f);
+            foreach (var k in o.Kilder) Ui.Knapp(kilder, k.navn, () => Application.OpenURL(k.adresse));
+        }
+
+        List<(string navn, string verdi)> generelt = s == null ? null : Generelt(v, o, s);
+        if (generelt != null && generelt.Count == 0) return;
+        Overskrift(o == null ? "Mat og servering" : "Vanlig for vinstilen");
         Image kort = Ui.Boks("Kunnskap", innhold, Ui.Flate);
         Ui.Kolonne(kort, 10f, 28, 20);
         if (s == null)
@@ -94,15 +111,35 @@ public class Vindetaljer : Vinmeny.Side
             Ui.Skrift(kort.transform, "Velg vintype under Rediger for å få råd om mat og servering.", Ui.Vanlig, Ui.Dempet);
             return;
         }
-        Opplysning(kort.transform, "Stil", s.navn);
-        Opplysning(kort.transform, "Smaksprofil", s.smak);
-        Opplysning(kort.transform, "Serveres", s.temperatur);
-        Opplysning(kort.transform, "Passer til", PasserTil(s));
-        Opplysning(kort.transform, "Til hverdags", s.hverdag);
-        Opplysning(kort.transform, "Spesiell middag", s.spesielt);
-        Opplysning(kort.transform, "Tips", s.servering);
-        Opplysning(kort.transform, "Lagring", Vinkunnskap.Lagring(v, s, DateTime.Now.Year));
-        Ui.Skrift(kort.transform, "Dette er generelle råd for vinstilen, ikke opplysninger om akkurat denne flasken.", Ui.Liten, Ui.Dempet);
+        foreach (var r in generelt) Opplysning(kort.transform, r.navn, r.verdi);
+        Ui.Skrift(kort.transform, o == null
+            ? "Vi har ikke opplysninger om akkurat denne vinen. Dette er generelle råd for vinstilen."
+            : "Dette fant vi ikke for akkurat denne vinen, så det er generelle råd for vinstilen.", Ui.Liten, Ui.Dempet);
+    }
+
+    /// <summary>Radene kildene har dekning for. Tomme felt tas ikke med.</summary>
+    public static List<(string navn, string verdi)> Opplysninger(Vin v, Vinopplysning o) => new List<(string navn, string verdi)>
+    {
+        ("Passer til", o.passerTil), ("Serveres", o.serveres), ("Tips", o.tips), ("Smak", o.smak),
+        ("Lagring", Vinopplysninger.Lagring(v, o, DateTime.Now.Year)), ("Laget", o.laget)
+    }.Where(r => r.verdi != "").ToList();
+
+    /// <summary>Råd for stilen, bare for det kildene ikke dekker.</summary>
+    public static List<(string navn, string verdi)> Generelt(Vin v, Vinopplysning o, Vinstil s)
+    {
+        var l = new List<(string navn, string verdi)>();
+        if (o == null) l.Add(("Stil", s.navn));
+        if (string.IsNullOrEmpty(o?.passerTil))
+        {
+            l.Add(("Passer til", PasserTil(s)));
+            l.Add(("Til hverdags", s.hverdag));
+            l.Add(("Spesiell middag", s.spesielt));
+        }
+        if (string.IsNullOrEmpty(o?.serveres)) l.Add(("Serveres", s.temperatur));
+        if (string.IsNullOrEmpty(o?.tips)) l.Add(("Tips", s.servering));
+        if (string.IsNullOrEmpty(o?.smak)) l.Add(("Smak", s.smak));
+        if (o == null || Vinopplysninger.Lagring(v, o, DateTime.Now.Year) == "") l.Add(("Lagring", Vinkunnskap.Lagring(v, s, DateTime.Now.Year)));
+        return l;
     }
 
     void Overskrift(string tekst) => Ui.Mal(Ui.Skrift(innhold, tekst, Ui.Stor, Ui.Lys, TextAnchor.LowerLeft, true), -1f, 64f);

@@ -35,6 +35,8 @@ namespace Hytte.Kjeller
         public Vin vin;
         public Vinstil stil;
         public Matmatch match;
+        /// <summary>Hvordan akkurat denne vinen serveres, eller vanlig for stilen når det ikke er kjent.</summary>
+        public string temperatur;
     }
 
     /// <summary>
@@ -202,9 +204,9 @@ namespace Hytte.Kjeller
 
         static readonly (Vinstil stil, string[] druer)[] Hvite =
         {
-            (FriskHvit, new[] { "sauvignon blanc", "riesling", "albarino", "alvarinho", "gruner veltliner", "pinot grigio", "melon de bourgogne", "muscadet", "vermentino", "verdejo", "assyrtiko", "picpoul", "chenin blanc", "silvaner", "sylvaner", "aligote", "cortese", "garganega", "arneis", "pinot blanc", "pinot bianco", "weissburgunder" }),
-            (FyldigHvit, new[] { "chardonnay", "viognier", "semillon", "marsanne", "roussanne", "grenache blanc", "garnacha blanca", "fiano", "pinot gris", "grauburgunder" }),
-            (AromatiskHvit, new[] { "gewurztraminer", "traminer", "muscat", "moscato", "muskateller", "torrontes", "scheurebe" }),
+            (FriskHvit, new[] { "sauvignon blanc", "riesling", "albarino", "alvarinho", "gruner veltliner", "pinot grigio", "melon de bourgogne", "muscadet", "vermentino", "verdejo", "assyrtiko", "picpoul", "chenin blanc", "silvaner", "sylvaner", "aligote", "cortese", "garganega", "arneis", "pinot blanc", "pinot bianco", "weissburgunder", "pigato" }),
+            (FyldigHvit, new[] { "chardonnay", "viognier", "semillon", "marsanne", "roussanne", "grenache blanc", "garnacha blanca", "fiano", "pinot gris", "grauburgunder", "godello", "encruzado" }),
+            (AromatiskHvit, new[] { "gewurztraminer", "traminer", "muscat", "moscato", "muskateller", "torrontes", "scheurebe", "moschofilero" }),
         };
 
         // Brukes bare når ingen kjent drue er registrert. Det mest bestemte står først.
@@ -243,7 +245,9 @@ namespace Hytte.Kjeller
 
         static Vinstil Finn(Vin v, (Vinstil stil, string[] druer)[] druer, (Vinstil stil, string[] steder)[] steder)
         {
-            foreach (string d in v.druer)
+            // Det familien har fylt ut, går foran det som er slått opp
+            Vinopplysning o = Vinopplysninger.Finn(v);
+            foreach (string d in v.druer.Count > 0 || o == null ? v.druer : o.Drueliste)
                 foreach (var g in druer)
                     if (g.druer.Any(x => Har(d, x))) return g.stil;
             foreach (string tekst in new[] { v.region, v.navn })
@@ -264,10 +268,20 @@ namespace Hytte.Kjeller
             samling.Finn(new Vinfilter())
                 .Select(v => (vin: v, stil: Stil(v)))
                 .Where(x => x.stil != null)
-                .Select(x => new Matforslag { vin = x.vin, stil = x.stil, match = x.stil.mat.Find(m => m.rett == rett) })
+                .Select(x => Forslag(x.vin, x.stil, rett))
                 .Where(f => f.match != null)
                 .OrderByDescending(f => f.match.poeng)          // OrderBy beholder rekkefølgen på navn for like
                 .ToList();
+
+        /// <summary>Det kildene anbefaler for akkurat denne vinen, går foran det som er vanlig for stilen.</summary>
+        static Matforslag Forslag(Vin v, Vinstil s, Matrett rett)
+        {
+            Vinopplysning o = Vinopplysninger.Finn(v);
+            Matmatch m = o != null && o.retter.Contains(rett)
+                ? new Matmatch { rett = rett, poeng = 3, hvorfor = $"Anbefalt til denne vinen: {char.ToLowerInvariant(o.passerTil[0])}{o.passerTil.Substring(1)}." }
+                : s.mat.Find(x => x.rett == rett);
+            return new Matforslag { vin = v, stil = s, match = m, temperatur = string.IsNullOrEmpty(o?.serveres) ? s.temperatur : o.serveres };
+        }
 
         /// <summary>Vanlig lagring for stilen, regnet om til årstall når årgangen er kjent.</summary>
         public static string Lagring(Vin v, Vinstil s, int iAr)

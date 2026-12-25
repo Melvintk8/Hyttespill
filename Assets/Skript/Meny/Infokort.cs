@@ -1,4 +1,4 @@
-using System;
+using System.Linq;
 using Hytte.Kjeller;
 using UnityEngine;
 using UnityEngine.UI;
@@ -36,32 +36,34 @@ public class Infokort
     {
         Ui.Tom(kort);
         Ui.Skrift(kort, Vinmeny.Navn(v), Ui.Stor, Ui.Lys, TextAnchor.MiddleLeft, true);
-        string under = Vinmeny.Slatt(v.produsent, v.region, v.land, string.Join(", ", v.druer));
+        Vinopplysning o = Vinopplysninger.Finn(v);
+        string under = Vinmeny.Slatt(v.produsent, v.region != "" || o == null ? v.region : o.omrade, v.land, v.druer.Count > 0 || o == null ? string.Join(", ", v.druer) : o.druer);
         if (under != "") Ui.Skrift(kort, under, Ui.Liten, Ui.Dempet);
 
+        if (o != null)
+        {
+            foreach (var r in Vindetaljer.Opplysninger(v, o))
+                Linje(r.navn, r.verdi, r.navn == "Passer til" ? Ui.Gull : (Color?)null);
+            string forbehold = Vinopplysninger.Forbehold(v, o);
+            Ui.Skrift(kort, $"{forbehold} Kilde: {string.Join(", ", o.Kilder.Select(k => k.navn))}.".Trim(), 20, Ui.Dempet);
+        }
         Vinstil s = Vinkunnskap.Stil(v);
         if (s == null) Ui.Skrift(kort, "Velg vintype for denne vinen i menyen, så får du råd om mat og servering her.", Ui.Vanlig, Ui.Lys);
         else
         {
-            Linje("Passer til", Vindetaljer.PasserTil(s), Ui.Gull);
-            Linje("Til hverdags", s.hverdag);
-            Linje("Spesiell middag", s.spesielt);
-            Linje("Serveres", s.temperatur);
-            Linje("Tips", s.servering);
-            Linje("Smak", s.smak);
-            Linje("Lagring", Vinkunnskap.Lagring(v, s, DateTime.Now.Year));
+            var generelt = Vindetaljer.Generelt(v, o, s);
+            if (generelt.Count > 0) Ui.Skrift(kort, o == null ? "Generelle råd for vinstilen" : "Ikke funnet for denne vinen, men vanlig for stilen", Ui.Liten, Ui.Dempet);
+            foreach (var r in generelt) Linje(r.navn, r.verdi, r.navn == "Passer til" ? Ui.Gull : (Color?)null);
         }
         // Det familien har skrevet selv
         if (v.notater != "") Linje("Om vinen", v.notater);
         if (f.notater != "") Linje("Om flasken", f.notater);
         Linje("På hytta", antall == 1 ? "Dette er den siste flasken" : $"{antall} flasker");
-        if (s != null) Ui.Skrift(kort, "Rådene gjelder vinstilen, ikke akkurat denne flasken.", 20, Ui.Dempet);
         kort.gameObject.SetActive(true);
-        if (!Beroring.Aktiv) return;
-        // På en liten skjerm krympes kortet så det alltid får plass
+        // Kortet krympes så det alltid får plass
         LayoutRebuilder.ForceRebuildLayoutImmediate(kort);
-        kort.localScale = Vector3.one * Mathf.Min(1f, (((RectTransform)kort.parent).rect.height - 32f) / kort.rect.height);
-        kort.anchoredPosition = new Vector2(16f, -16f);
+        kort.localScale = Vector3.one * Mathf.Min(1f, (((RectTransform)kort.parent).rect.height - (Beroring.Aktiv ? 32f : 64f)) / kort.rect.height);
+        if (Beroring.Aktiv) kort.anchoredPosition = new Vector2(16f, -16f);
     }
 
     void Linje(string navn, string verdi, Color? farge = null) => Vindetaljer.Opplysning(kort, navn, verdi, Merkebredde, Ui.Liten + 2, farge);
